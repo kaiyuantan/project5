@@ -19,15 +19,21 @@ export interface PageHeaderOptions {
   casesLabel?: string;
   /** Show the "Log a case" link. Decided by can(principal, 'case:create'). */
   canCreate?: boolean;
+  /** Show the "Dashboard" link (/admin/dashboard). Decided by can(principal, 'report:read'). */
+  canViewDashboard?: boolean;
   /** Which link is the current page, so it can be marked for screen readers. */
-  current?: 'cases' | 'new';
+  current?: 'cases' | 'new' | 'dashboard';
 }
 
 export function renderHeader(options: PageHeaderOptions): string {
-  const mark = (page: 'cases' | 'new') => (options.current === page ? ' aria-current="page"' : '');
+  const mark = (page: NonNullable<PageHeaderOptions['current']>) =>
+    options.current === page ? ' aria-current="page"' : '';
   const links = [
     `<li><a href="/cases"${mark('cases')}>${escapeHtml(options.casesLabel ?? 'My cases')}</a></li>`,
     ...(options.canCreate ? [`<li><a href="/cases/new"${mark('new')}>Log a case</a></li>`] : []),
+    ...(options.canViewDashboard
+      ? [`<li><a href="/admin/dashboard"${mark('dashboard')}>Dashboard</a></li>`]
+      : []),
   ].join('\n        ');
   return `<header class="site-header">
     <a class="brand" href="/">Triago</a>

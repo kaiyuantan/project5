@@ -94,10 +94,15 @@ async function post(client: Client, path: string, form: Record<string, string>):
 const MATRIX: Record<string, RouteSpec> = {
   'GET /health': { rule: 'public liveness check', expect: ALL(200) },
   'GET /': {
-    rule: 'public; lands by permission (case:create -> form)',
+    rule: 'public; lands by permission (case:create -> form, else report:read -> dashboard)',
     expect: ALL(302),
     check: (r, role) => {
-      const to = { anonymous: '/login', level1: '/cases/new', otherLevel1: '/cases/new' };
+      const to = {
+        anonymous: '/login',
+        level1: '/cases/new',
+        otherLevel1: '/cases/new',
+        admin: '/admin/dashboard',
+      };
       expect(r.headers.location).toBe(to[role as keyof typeof to] ?? '/cases');
     },
   },

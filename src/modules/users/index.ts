@@ -23,9 +23,14 @@ export function createUsersRouter(
 ): Router {
   const router = secureRouter();
   router.get('/', allowAnonymous(), (req, res) => {
-    // Where to land depends on what the person may do, never on a role name.
-    if (!req.principal) res.redirect('/login');
-    else res.redirect(can(req.principal, 'case:create') ? '/cases/new' : '/cases');
+    // Where to land depends on what the person may do, never on a role name: people who log
+    // cases go to the form, people who only read reports (admin) to the dashboard, the rest
+    // (Level 2) to the case list.
+    const who = req.principal;
+    if (!who) res.redirect('/login');
+    else if (can(who, 'case:create')) res.redirect('/cases/new');
+    else if (can(who, 'report:read')) res.redirect('/admin/dashboard');
+    else res.redirect('/cases');
   });
   router.get('/login', allowAnonymous(), (_req, res) => {
     res.set('Cache-Control', 'no-store'); // the page carries a CSRF token
