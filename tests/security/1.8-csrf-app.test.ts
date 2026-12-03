@@ -44,6 +44,12 @@ const STATE_CHANGING: Record<string, { as: SeedRole; body: () => RequestOptions;
     },
     // Generates a suggestion for the case (level2); passes CSRF, then redirects to the case page.
     'POST /suggestions/:caseId': { as: 'level2', body: () => ({ form: {} }), passes: 303 },
+    // Rates a stored suggestion (5.1, level2 only), then redirects to the case page.
+    'POST /feedback/:suggestionId': {
+      as: 'level2',
+      body: () => ({ form: { rating: 'up' } }),
+      passes: 303,
+    },
   };
 
 const routeOf = (key: string) => key.split(' ') as [string, string];
@@ -54,6 +60,7 @@ describeWithDb('1.8 CSRF on the real app', () => {
   /** Each client gets its own source address, so the login limiters never get in the way. */
   const fresh = () => t.client(`127.0.9.${++ip}`);
   let caseId = '';
+  let suggestionId = '';
   // A new user each time: the per-account login limit counts successful logins too.
   const signedIn = async (role: SeedRole = 'level1') => fresh().signIn(await t.addUser(role));
   const signedInFor = (key: string) => signedIn(STATE_CHANGING[key]!.as);
@@ -64,7 +71,7 @@ describeWithDb('1.8 CSRF on the real app', () => {
     Number((await t.db.query<{ n: string }>('SELECT count(*) AS n FROM cases')).rows[0]!.n);
   const send = (c: Client, key: string, extra: RequestOptions = {}): Promise<Reply> => {
     const [method, pattern] = routeOf(key);
-    const path = pattern.replace(':caseId', caseId);
+    const path = pattern.replace(':caseId', caseId).replace(':suggestionId', suggestionId);
     const base = STATE_CHANGING[key]!.body();
     return c.request(method, path, {
       ...base,
@@ -87,6 +94,12 @@ describeWithDb('1.8 CSRF on the real app', () => {
     caseId =
       /^\/cases\/([0-9a-f-]{36})(?:\?logged=1)?$/.exec(String(created.headers.location))?.[1] ?? '';
     expect(caseId).not.toBe('');
+    suggestionId = (
+      await t.db.query<{ id: string }>(
+        `INSERT INTO suggestions (case_id, body) VALUES ($1, 'Check the cable') RETURNING id`,
+        [caseId],
+      )
+    ).rows[0]!.id;
   }, 60_000);
   afterAll(async () => {
     await t?.close();
@@ -142,6 +155,11 @@ describeWithDb('1.8 CSRF on the real app', () => {
       'status',
     );
     expect(await statusOf(caseId)).toBe(statusBefore);
+    // A forged rating stores nothing.
+    const ratings = async () => (await t.db.query('SELECT 1 FROM feedback')).rowCount;
+    const ratingsBefore = await ratings();
+    expectRefused(await send(triager, 'POST /feedback/:suggestionId'), 'rating');
+    expect(await ratings()).toBe(ratingsBefore);
     // A forged logout must not end the session (logout CSRF).
     expectRefused(await send(user, 'POST /logout'), 'logout');
     expect((await user.request('GET', '/cases/new')).status).toBe(200);

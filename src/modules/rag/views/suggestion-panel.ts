@@ -1,9 +1,16 @@
 import { escapeHtml } from '../../cases/views/case-form.js';
+import type { CurrentRating } from '../../feedback/ratings.js';
+import { renderRatingForm } from '../../feedback/views/rating-form.js';
 import type { PanelSuggestion } from './suggestion-types.js';
 
 export interface PanelOptions {
   csrfToken: string;
   caseId: string;
+  /**
+   * Set only when the viewer holds `suggestion:rate` (Level 2): shows the thumbs buttons (5.1)
+   * with their current rating. Get it from `panelRatingFor()` in src/modules/feedback.
+   */
+  rating?: { current: CurrentRating | null } | undefined;
 }
 
 /** Splits the model text into next steps: one per non-empty line, list markers removed. */
@@ -54,8 +61,15 @@ export function renderSuggestionPanel(
     ${stepList}
     ${citedList}
     <p class="suggestion-note">AI-generated: check before use.</p>
-    <!-- 5.2 (Person A): the rating buttons (suggestion:rate) go here. -->
-    <div class="suggestion-rating-slot"></div>
+    <div class="suggestion-rating-slot">${
+      opts.rating
+        ? renderRatingForm({
+            suggestionId: suggestion.id,
+            csrfToken: opts.csrfToken,
+            current: opts.rating.current,
+          })
+        : ''
+    }</div>
     ${form(opts, 'Refresh suggestions')}`;
   }
   return `<section class="suggestion-panel" aria-labelledby="suggestion-heading">
