@@ -1,2 +1,6 @@
 1.8	A	tests/permissions	2026-12-03T06:09:42Z
 1.8	A	tests/security	2026-12-03T06:09:42Z
+overall-fixes	A	package.json	2026-12-03T06:13:48Z
+overall-fixes	A	scripts/copy-assets.mjs	2026-12-03T06:13:48Z
+overall-fixes	A	src/middleware/authz.ts	2026-12-03T06:13:48Z
+overall-fixes	A	README.md	2026-12-03T06:13:48Z
