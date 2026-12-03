@@ -1,0 +1,23 @@
+import { createApp } from './app.js';
+import { getConfig } from './config/index.js';
+import { loadEnvFile } from './config/load-env.js';
+import { logger } from './config/logger.js';
+import { closePool } from './db/client.js';
+
+loadEnvFile();
+const config = getConfig();
+const app = await createApp();
+
+const server = app.listen(config.PORT, () => {
+  logger.info('server started', { port: config.PORT, env: config.NODE_ENV });
+});
+
+function shutdown(signal: string): void {
+  logger.info('shutting down', { signal });
+  server.close(() => {
+    void closePool().finally(() => process.exit(0));
+  });
+  setTimeout(() => process.exit(1), 10_000).unref(); // don't hang forever
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

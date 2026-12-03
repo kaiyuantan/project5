@@ -1,0 +1,20 @@
+# Local development database only. Not for production: the password is public.
+services:
+  db:
+    image: pgvector/pgvector:pg16 # Postgres 16 with the vector extension (needed for RAG)
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: triago
+    ports:
+      - '127.0.0.1:5432:5432' # reachable from this computer only
+    volumes:
+      - triago_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d triago']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  triago_db:

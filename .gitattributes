@@ -1,2 +1,5 @@
+# Same line endings on Windows and Linux (shell scripts break with CRLF)
+* text=auto eol=lf
+*.sh text eol=lf
 # Append-only files: keep both sides on merge instead of conflicting
 .env.example merge=union
