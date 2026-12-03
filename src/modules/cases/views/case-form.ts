@@ -9,6 +9,7 @@
  */
 import { BRAND_HEAD } from '../../../views/brand.js';
 import { renderHeader } from '../../../views/page-header.js';
+import { renderSelfHelpHead, renderSelfHelpSection } from '../../selfhelp/views/section.js';
 import {
   assessDetail,
   FILLER_ANSWERS,
@@ -230,6 +231,7 @@ export function renderCaseForm(view: CaseFormView): string {
   <link rel="stylesheet" href="/cases/assets/cases.css">
   <link rel="stylesheet" href="/static/css/case-checklist.css">
   <script src="/cases/assets/case-form.client.js" defer></script>
+  ${renderSelfHelpHead()}
 </head>
 <body>
   ${renderHeader({ csrfToken: view.csrfToken, canCreate: true, current: 'new' })}
@@ -254,6 +256,7 @@ ${textarea('problem', view)}
         </div>
 ${textarea('recent_events', view)}
 ${textarea('what_was_tried', view)}
+        ${renderSelfHelpSection()}
         <button type="submit" class="button primary block">Submit case</button>
       </form>
       <aside class="card checklist" aria-labelledby="checklist-title">

@@ -38,6 +38,8 @@ interface Ctx {
   otherCaseId: string;
   /** A stored suggestion on level1's case, for the rating route (5.1). */
   suggestionId: string;
+  /** An unanswered self-help attempt made by level1 (8.1). */
+  attemptId: string;
 }
 
 interface RouteSpec {
@@ -76,6 +78,15 @@ const SUGGESTION_READ: Expected = {
   otherLevel1: 403,
   level2: 200,
   admin: 200,
+};
+
+/** selfhelp:use (8.1): level1 only. */
+const SELFHELP: Expected = {
+  anonymous: 401,
+  level1: 200,
+  otherLevel1: 200,
+  level2: 403,
+  admin: 403,
 };
 
 /** case:read:own or case:read:all: every signed-in role. */
@@ -215,6 +226,36 @@ const MATRIX: Record<string, RouteSpec> = {
   'GET /cases/assets/page.js': { rule: 'case:read:own or case:read:all', expect: CASE_READ },
   'GET /cases/assets/cases.css': { rule: 'case:create', expect: CASE_CREATE },
   'GET /cases/assets/case-form.client.js': { rule: 'case:create', expect: CASE_CREATE },
+  // Level 1 self-help (8.1): selfhelp:use is level1 only; steps only, no case data.
+  'POST /self-help': {
+    rule: 'selfhelp:use (level1 only)',
+    expect: SELFHELP,
+    send: (ctx, role) =>
+      ctx.as[role].csrfToken().then((token) =>
+        ctx.as[role].request('POST', '/self-help', {
+          json: VALID_CASE,
+          headers: { 'x-csrf-token': token },
+        }),
+      ),
+    check: (r) => {
+      if (r.status !== 200) return;
+      expect(Object.keys(r.json() as object).sort()).toEqual(['attemptId', 'noGoodMatch', 'steps']);
+    },
+  },
+  'POST /self-help/:attemptId/outcome': {
+    // level1's own attempt: answered once (200). otherLevel1 asking for the same id gets 404.
+    rule: 'selfhelp:use (level1 only; only the creator may answer)',
+    expect: { anonymous: 401, level1: 200, otherLevel1: 404, level2: 403, admin: 403 },
+    send: async (ctx, role) => {
+      const token = await ctx.as[role].csrfToken();
+      return ctx.as[role].request('POST', `/self-help/${ctx.attemptId}/outcome`, {
+        json: { outcome: 'worked' },
+        headers: { 'x-csrf-token': token },
+      });
+    },
+  },
+  'GET /self-help/assets/selfhelp.client.js': { rule: 'selfhelp:use', expect: SELFHELP },
+  'GET /self-help/assets/selfhelp.css': { rule: 'selfhelp:use', expect: SELFHELP },
   // The suggestion panel (4.5): suggestion:read is granted to level2 and admin, never level1.
   'GET /suggestions/:caseId': {
     rule: 'suggestion:read (level2 and admin)',
@@ -292,8 +333,14 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
       `INSERT INTO suggestions (case_id, body) VALUES ($1, 'Check the cable') RETURNING id`,
       [rows[0]!.caseId],
     );
+    const attempt = await t.db.query<{ id: string }>(
+      `INSERT INTO self_help_attempts (created_by, problem, recent_events, what_was_tried, steps)
+       VALUES ($1, 'p', 'e', 't', 's') RETURNING id`,
+      [users.level1.id],
+    );
     ctx = {
       t,
+      attemptId: attempt.rows[0]!.id,
       as,
       users,
       attachment: rows[0]!,
