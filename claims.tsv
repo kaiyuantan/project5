@@ -8,5 +8,3 @@ video2	A	site/video/**	2026-12-03T07:26:06Z
 5.2	A	src/modules/rag/views/suggestion-panel.ts	2026-12-03T07:32:48Z
 5.2	A	src/modules/rag/index.ts	2026-12-03T07:32:48Z
 5.2	A	src/modules/cases/list-routes.ts	2026-12-03T07:32:48Z
-cfg-loglevel	A	src/config/index.ts	2026-12-03T07:36:05Z
-cfg-loglevel	A	tests/config.test.ts	2026-12-03T07:36:05Z
