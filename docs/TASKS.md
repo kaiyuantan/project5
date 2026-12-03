@@ -1,5 +1,7 @@
 # Triago: task list
 
+> Running tasks in parallel with subagents? Read `docs/WORKFLOW.md`, and take each task's file list and "After" dependencies from `docs/OWNERSHIP.md`. Claim files before editing.
+
 Owners: **A** = accounts, permissions, security, audit, admin. **B** = cases, screening, Level 2 UI, RAG, reports. **Both** = do together. Mark `[x]` when done. Do tasks in order within a phase; a phase needs the one before it.
 
 ## Phase 0: Decide and set up (Both)

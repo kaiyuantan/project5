@@ -33,3 +33,12 @@ See `docs/PLAN.md`. Feature code lives in `src/modules/<feature>/`; shared conce
 - Small commits, branch per task, pull request into `main`. Use `main` directly only for docs.
 - Add tests for every permission rule and every security control.
 - Never print, log or commit secrets. Ask the user for keys; do not guess values.
+
+## Parallel work: subagents and worktrees (read before spawning or being spawned)
+Two people, each with their own Claude and subagents, work at the same time. **Read `docs/WORKFLOW.md` and `docs/OWNERSHIP.md` first.**
+- **Assign tasks by the files they change.** Look up each task's write set in `docs/OWNERSHIP.md`. Run tasks at the same time only if their write sets don't overlap each other or any live claim from either person.
+- **Claim before you write.** Create the worktree with `scripts/worktree.sh create <task-id> <name> <A|B> <paths...>`. It claims the paths on the shared `claims` branch and refuses if anyone (including the other person's agents) holds them. See current claims with `scripts/claim.sh list`.
+- **If two tasks need the same file:** merge them into one task, or order them (the second starts after the first merges), or split the file. Don't edit the same file in parallel.
+- **Shared files** (`package.json`, layout, `.env.example`, migrations, permissions, route registration) have special rules in `docs/OWNERSHIP.md`. Dependency changes are their own tiny PR, merged first.
+- One task per agent, one branch `task/<id>-<name>`, rebase onto `main`, then open a PR into `main`. Each person merges their own lane's PRs. After merge, remove the worktree (this releases the claim).
+- Don't tick `docs/TASKS.md` in a feature PR; the merger does it afterwards in a docs-only commit.

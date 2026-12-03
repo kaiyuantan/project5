@@ -3,3 +3,6 @@
 .env
 .env.*
 !.env.example
+
+# Agent worktrees (one per task)
+.claude/worktrees/

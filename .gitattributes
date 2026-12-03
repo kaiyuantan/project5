@@ -1,0 +1,2 @@
+# Append-only files: keep both sides on merge instead of conflicting
+.env.example merge=union
