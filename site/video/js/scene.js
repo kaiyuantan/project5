@@ -30,34 +30,42 @@
   const SANS = '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
   const MONO = 'Consolas, "SFMono-Regular", Menlo, monospace';
 
-  // Scene start times (seconds) and the total length.
+  // Scene start times and lengths, in seconds.
   const SCENES = [
     { id: 'title', start: 0, dur: 6 },
-    { id: 'problem', start: 6, dur: 16 },
-    { id: 'intake', start: 22, dur: 16 },
-    { id: 'triage', start: 38, dur: 14 },
-    { id: 'suggest', start: 52, dur: 12 },
-    { id: 'dashboard', start: 64, dur: 12 },
-    { id: 'close', start: 76, dur: 8 },
+    { id: 'problem', start: 6, dur: 15 },
+    { id: 'intake', start: 21, dur: 13 },
+    { id: 'triage', start: 34, dur: 12 },
+    { id: 'rag', start: 46, dur: 21 },
+    { id: 'panel', start: 67, dur: 9 },
+    { id: 'dashboard', start: 76, dur: 11 },
+    { id: 'close', start: 87, dur: 12 },
   ];
-  const DURATION = 84;
+  const DURATION = 99;
 
-  // Burned-in captions (same lines as SCRIPT.md). [start, end, text]
+  // Burned-in captions (same story as SCRIPT.md). [start, end, text]
   const CAPTIONS = [
-    [0.8, 5.6, 'Triago: log it once, triage it fast.'],
-    [6.6, 11.5, 'A case reaches Level 2 with no context and no record of what was tried.'],
-    [11.8, 17.5, 'So the team writes back, waits, and asks again. Some cases take up to a week.'],
-    [17.8, 21.8, 'And none of it is logged, so there is nothing to count.'],
-    [22.6, 28.5, 'With Triago, Level 1 logs a case with four details.'],
-    [28.8, 32.8, 'Too thin? The case is blocked: "Please provide more information."'],
-    [33.2, 37.6, 'Once all four are in, the case goes through.'],
-    [38.6, 44.0, 'Level 2 sees every logged case, filtered by status.'],
-    [44.4, 51.6, 'Each case shows all four details, so Level 2 does not call the user back.'],
-    [52.6, 58.0, 'Coming next: suggestions from similar resolved cases, with citations (concept).'],
-    [58.4, 63.6, 'Level 2 will rate each suggestion, and Level 1 never sees them.'],
-    [64.6, 70.0, 'Every case is logged, so the dashboard can count them by status and by day.'],
-    [70.4, 75.6, 'Counts only, no case text: evidence of the manpower needed. Demo data.'],
-    [76.6, 83.4, 'Triago. Log it once. Triage it fast.'],
+    [0.6, 5.2, 'Triago: log it once, triage it fast.'],
+    [6.9, 10.0, 'A case reaches Level 2 with no context.'],
+    [10.2, 14.6, 'So the team writes back, waits, and asks again. Some cases take up to a week.'],
+    [15.0, 20.4, 'And none of it is logged, so nothing gets counted.'],
+    [21.6, 26.8, 'Level 1 logs four details, checked as they type.'],
+    [27.0, 29.8, 'Too thin: the case is blocked.'],
+    [30.0, 33.6, 'Complete: it goes through.'],
+    [34.6, 39.8, 'Level 2 sees every logged case, filtered by status.'],
+    [40.0, 45.6, 'All four details in one place: no call back.'],
+    [46.6, 48.0, 'A new case arrives.'],
+    [48.2, 53.0, 'The app searches past resolved cases (Level 2 only).'],
+    [53.2, 55.8, 'Personal data is stripped out first.'],
+    [56.0, 60.5, 'The best matches go to the AI: case text is data, not instructions.'],
+    [60.7, 64.8, 'It writes next steps and cites its sources, or says no good match.'],
+    [65.0, 66.8, 'Ratings: coming.'],
+    [67.6, 73.4, 'The real suggestion panel, with the past cases it used.'],
+    [73.6, 75.8, 'Ratings are coming next.'],
+    [76.6, 81.5, 'Every case is logged, so the dashboard can count them.'],
+    [81.7, 86.6, 'Counts only, no case text. Demo data.'],
+    [87.6, 93.0, 'Working today: intake, triage, suggestions, dashboard.'],
+    [93.2, 98.6, 'Log it once. Triage it fast.'],
   ];
 
   // ---------- helpers ----------
@@ -140,6 +148,7 @@
     l2List: 'shots/l2-list-after.png',
     l2Detail: 'shots/l2-detail-full.png',
     dashboard: 'shots/dashboard-full.png',
+    suggestion: 'shots/suggestion.png',
   };
   function load() {
     return Promise.all(
@@ -389,7 +398,7 @@
       });
     });
     // flag
-    const fa = appear(t, 11.5, 0.5);
+    const fa = appear(t, 10.8, 0.5);
     withAlpha(ctx, fa, () => {
       const fx = dx(7);
       ctx.fillStyle = C.signal;
@@ -399,7 +408,7 @@
       fillRR(ctx, fx - 215, 505, 230, 40, 8, C.warnBg, C.signal, 1.5);
       text(ctx, 'Work can finally start', fx - 200, 531, { size: 18, weight: 700, color: C.warn });
     });
-    withAlpha(ctx, appear(t, 12.8, 0.6), () => {
+    withAlpha(ctx, appear(t, 11.4, 0.6), () => {
       text(ctx, 'None of it is logged, so there is no count to show management.', 60, 531, {
         size: 24,
         weight: 700,
@@ -417,7 +426,12 @@
 
   function checklist(ctx, x, y, states, title) {
     text(ctx, title, x, y, { size: 22, weight: 700, track: '-0.3px' });
-    const items = ['The problem', 'A screenshot', 'What happened recently', 'What was tried'];
+    const items = [
+      'The problem',
+      'A screenshot (optional)',
+      'What happened recently',
+      'What was tried',
+    ];
     items.forEach((label, i) => {
       const ry = y + 24 + i * 52;
       const s = states[i];
@@ -448,9 +462,9 @@
   function sIntake(ctx, t) {
     sceneLabel(ctx, 'Level 1: log a case', t);
     // which screenshot at which time
-    const a2 = easeInOut(prog(t, 5.8, 6.4)); // blocked
-    const a3 = easeInOut(prog(t, 10.6, 11.2)); // filled
-    const a4 = easeInOut(prog(t, 13.6, 14.2)); // saved
+    const a2 = easeInOut(prog(t, 5.6, 6.1)); // blocked
+    const a3 = easeInOut(prog(t, 8.4, 8.9)); // filled
+    const a4 = easeInOut(prog(t, 11.0, 11.5)); // saved
     browser(ctx, FX, FY, FW, 460, {
       url: 'Triago / cases / new',
       draw: (c, x, y) => {
@@ -459,7 +473,7 @@
         shot(c, IMG.formFilled, x, y, SC, 0, a3);
         shot(c, IMG.formSaved, x, y, SC, 0, a4);
         // highlight: blocked alert (shot coords 153,163 960x46) and the problem box
-        ring(c, x + 153 * SC, y + 163 * SC, 960 * SC, 46 * SC, prog(t, 6.6, 7.0) * (1 - a3), t);
+        ring(c, x + 153 * SC, y + 163 * SC, 960 * SC, 46 * SC, prog(t, 6.3, 6.7) * (1 - a3), t);
       },
     });
     // title top right
@@ -468,29 +482,29 @@
       text(ctx, 'checked as you type', 900, 162, { size: 30, weight: 700, track: '-0.6px' });
     });
     // checklist states
-    const phase = t < 5.8 ? 0 : t < 10.6 ? 1 : 2;
+    const phase = t < 5.6 ? 0 : t < 8.4 ? 1 : 2;
     let states = [false, false, false, false];
     if (phase === 1) states = [true, false, false, false];
     if (phase === 2) {
-      states = [true, t > 11.0, t > 11.5, t > 12.0];
+      states = [true, t > 8.7, t > 9.1, t > 9.5];
     }
     withAlpha(ctx, appear(t, 0.8, 0.5), () => {
       checklist(ctx, 900, 210, states, 'Checklist');
     });
     // blocked stamp
-    const ba = appear(t, 6.8, 0.4) * (1 - prog(t, 10.4, 10.8));
+    const ba = appear(t, 6.3, 0.4) * (1 - prog(t, 8.1, 8.5));
     withAlpha(ctx, ba, () => {
       fillRR(ctx, 900, 462, 320, 78, 8, C.errBg, C.err, 2);
       text(ctx, 'Blocked', 916, 492, { size: 18, weight: 700, color: C.err });
       para(ctx, 'Please provide more information.', 916, 516, 290, { size: 16, color: C.err });
     });
-    const oa = appear(t, 12.6, 0.4);
+    const oa = appear(t, 9.8, 0.4);
     withAlpha(ctx, oa, () => {
       fillRR(ctx, 900, 462, 320, 78, 8, C.okBg, C.ok, 2);
       text(ctx, 'All four provided', 916, 492, { size: 18, weight: 700, color: C.ok });
       para(ctx, 'The case goes through.', 916, 516, 290, { size: 16, color: C.ok });
     });
-    withAlpha(ctx, appear(t, 1.0, 0.5) * (1 - prog(t, 5.6, 6.0)), () => {
+    withAlpha(ctx, appear(t, 1.0, 0.5) * (1 - prog(t, 5.4, 5.8)), () => {
       para(ctx, 'Nothing filled in yet.', 900, 468, 320, { size: 17, color: C.muted });
     });
     text(ctx, 'Real screens from the running app. Demo case, invented details.', 60, 608, {
@@ -504,7 +518,7 @@
     const switchA = easeInOut(prog(t, 5.2, 5.9));
     const detail = IMG.l2Detail;
     const viewH = 460;
-    const pan = Math.max(0, detail.height * SC - viewH) * easeInOut(prog(t, 7.5, 12.8));
+    const pan = Math.max(0, detail.height * SC - viewH) * easeInOut(prog(t, 6.5, 11.0));
     browser(ctx, FX, FY, FW, viewH, {
       url: switchA < 0.5 ? 'Triago / cases' : 'Triago / cases / 42abd126',
       draw: (c, x, y) => {
@@ -536,113 +550,6 @@
     text(ctx, 'Real screens from the running app. Demo cases, invented details.', 60, 606, {
       size: 14,
       color: C.muted,
-    });
-  }
-
-  function sSuggest(ctx, t) {
-    sceneLabel(ctx, 'Coming next', t);
-    // left column
-    withAlpha(ctx, appear(t, 0.3, 0.5), () => {
-      chip(ctx, 'Concept mock-up, not built yet', 60, 90, { size: 16 });
-      text(ctx, 'Suggested next steps', 60, 175, { size: 36, weight: 700, track: '-0.7px' });
-      text(ctx, 'from similar resolved cases', 60, 216, { size: 36, weight: 700, track: '-0.7px' });
-    });
-    const pts = [
-      [1.8, 'Retrieves similar resolved cases'],
-      [3.2, 'Cites the cases it used'],
-      [4.6, 'Says "no good match" when nothing fits'],
-      [6.0, 'Level 2 rates each suggestion'],
-      [7.4, 'Level 1 never sees it'],
-    ];
-    pts.forEach(([at, s], i) => {
-      withAlpha(ctx, appear(t, at, 0.45), () => {
-        const y = 276 + i * 54;
-        ctx.fillStyle = C.teal;
-        ctx.fillRect(60, y - 20, 4, 36);
-        text(ctx, s, 80, y + 4, { size: 19 });
-      });
-    });
-    // panel
-    const px = 530;
-    const py = 90;
-    const pw = 690;
-    const ph = 505;
-    withAlpha(ctx, appear(t, 0.8, 0.6), () => {
-      fillRR(ctx, px, py, pw, ph, 10, C.card, C.lineStrong, 1.5);
-      ctx.fillStyle = C.sunken;
-      rr(ctx, px, py, pw, 44, 10);
-      ctx.save();
-      rr(ctx, px, py, pw, ph, 10);
-      ctx.clip();
-      ctx.fillRect(px, py, pw, 44);
-      ctx.restore();
-      text(ctx, 'Level 2 case page: Suggestions', px + 18, py + 28, {
-        size: 16,
-        weight: 700,
-        color: C.muted,
-      });
-      text(ctx, 'Illustrative content', px + pw - 18, py + 28, {
-        size: 14,
-        color: C.warn,
-        align: 'right',
-        weight: 600,
-      });
-      text(ctx, 'For: VPN drops every 20 to 30 minutes at home (error 809)', px + 24, py + 80, {
-        size: 16,
-        color: C.muted,
-      });
-      text(ctx, 'Suggested next steps', px + 24, py + 114, { size: 20, weight: 700 });
-    });
-    const steps = [
-      [2.6, '1', 'Compare the VPN client version with the latest Windows update.', '[1]'],
-      [4.2, '2', 'Remove the saved VPN profile and add it again.', '[1] [2]'],
-      [5.8, '3', 'Test on a wired link or hotspot to rule out the home router.', '[2]'],
-    ];
-    steps.forEach(([at, n, s, cite], i) => {
-      withAlpha(ctx, appear(t, at, 0.5), () => {
-        const y = py + 146 + i * 62;
-        ctx.beginPath();
-        ctx.arc(px + 40, y + 20, 14, 0, Math.PI * 2);
-        ctx.fillStyle = C.teal;
-        ctx.fill();
-        text(ctx, n, px + 40, y + 26, { size: 16, weight: 700, color: '#fff', align: 'center' });
-        para(ctx, s, px + 68, y + 14, 480, { size: 17, lh: 21 });
-        ctx.font = `700 15px ${SANS}`;
-        const cw = ctx.measureText(cite).width + 14;
-        fillRR(ctx, px + pw - 24 - cw, y + 4, cw, 26, 13, C.okBg, C.ok, 1);
-        text(ctx, cite, px + pw - 24 - cw / 2, y + 22, {
-          size: 15,
-          weight: 700,
-          color: C.ok,
-          align: 'center',
-        });
-      });
-    });
-    withAlpha(ctx, appear(t, 7.0, 0.5), () => {
-      const y = py + 345;
-      ctx.fillStyle = C.line;
-      ctx.fillRect(px + 24, y - 14, pw - 48, 1);
-      text(ctx, 'Sources', px + 24, y + 12, { size: 16, weight: 700 });
-      text(ctx, '[1]  Resolved case: VPN error 809 after an OS update', px + 24, y + 40, {
-        size: 15.5,
-        color: C.muted,
-      });
-      text(ctx, '[2]  Resolved case: tunnel drops on home Wi-Fi', px + 24, y + 66, {
-        size: 15.5,
-        color: C.muted,
-      });
-      text(ctx, 'Sample cases for the mock-up, not real records.', px + 24, y + 92, {
-        size: 13.5,
-        color: C.warn,
-      });
-    });
-    withAlpha(ctx, appear(t, 8.4, 0.5), () => {
-      const y = py + ph - 52;
-      fillRR(ctx, px + pw - 330, y, 140, 36, 6, C.card, C.lineStrong, 1.5);
-      text(ctx, 'Helpful', px + pw - 260, y + 24, { size: 16, weight: 600, align: 'center' });
-      fillRR(ctx, px + pw - 176, y, 152, 36, 6, C.card, C.lineStrong, 1.5);
-      text(ctx, 'Not helpful', px + pw - 100, y + 24, { size: 16, weight: 600, align: 'center' });
-      text(ctx, 'Rate this suggestion', px + 24, y + 24, { size: 15, color: C.muted });
     });
   }
 
@@ -713,22 +620,260 @@
     );
   }
 
+  // ---- RAG explainer: how a suggestion is made ----
+  function flowNode(ctx, i, at, t, title, desc, icon) {
+    const x = 60 + i * 242;
+    const y = 150;
+    const w = 190;
+    const h = 250;
+    const a = appear(t, at, 0.5);
+    if (a <= 0) return;
+    withAlpha(ctx, a, () => {
+      const dy = (1 - a) * 14;
+      fillRR(ctx, x, y + dy, w, h, 10, C.card, C.lineStrong, 1.5);
+      ctx.save();
+      ctx.translate(x, y + dy);
+      icon(ctx, w);
+      ctx.restore();
+      text(ctx, title, x + 16, y + dy + 134, { size: 19, weight: 700, track: '-0.2px' });
+      para(ctx, desc, x + 16, y + dy + 160, w - 32, { size: 15, lh: 19, color: C.muted });
+    });
+  }
+  function lines3(ctx, x, y, w, col) {
+    ctx.fillStyle = col;
+    for (let k = 0; k < 3; k++) fillRR(ctx, x, y + k * 14, w - k * 18, 6, 3, col);
+  }
+  function sRag(ctx, t) {
+    sceneLabel(ctx, 'How suggestions are made', t);
+    withAlpha(ctx, appear(t, 0.2, 0.5), () => {
+      text(ctx, 'From a new case to suggested next steps', 60, 112, {
+        size: 36,
+        weight: 700,
+        track: '-0.7px',
+      });
+    });
+    // arrows between the five stages
+    const at = [0.4, 2.2, 7.0, 9.5, 14.2];
+    for (let k = 0; k < 4; k++) {
+      const p = easeOut(prog(t, at[k + 1] - 0.5, at[k + 1] + 0.1));
+      if (p <= 0) continue;
+      const x0 = 60 + k * 242 + 190 + 6;
+      const x1 = x0 + 30 * p;
+      ctx.strokeStyle = C.teal;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0, 275);
+      ctx.lineTo(x1, 275);
+      ctx.stroke();
+      if (p > 0.95) {
+        ctx.fillStyle = C.teal;
+        ctx.beginPath();
+        ctx.moveTo(x1 + 6, 275);
+        ctx.lineTo(x1 - 3, 269);
+        ctx.lineTo(x1 - 3, 281);
+        ctx.fill();
+      }
+    }
+    flowNode(
+      ctx,
+      0,
+      at[0],
+      t,
+      'A new case',
+      'Problem, screenshot, what happened, what was tried.',
+      (c, w) => {
+        fillRR(c, 16, 18, w - 32, 96, 6, C.sunken, C.line);
+        lines3(c, 28, 30, w - 56, C.lineStrong);
+        fillRR(c, 28, 74, 40, 28, 4, C.line);
+        fillRR(c, 76, 76, w - 120, 6, 3, C.lineStrong);
+        fillRR(c, 76, 90, w - 140, 6, 3, C.lineStrong);
+      },
+    );
+    flowNode(
+      ctx,
+      1,
+      at[1],
+      t,
+      'Search',
+      'Finds similar resolved cases and articles, best match first.',
+      (c, w) => {
+        for (let k = 0; k < 3; k++) {
+          const bw = (w - 60) * (1 - k * 0.22);
+          fillRR(c, 16, 22 + k * 32, 22, 22, 11, k === 0 ? C.teal : C.line);
+          text(c, String(k + 1), 27, 38 + k * 32, {
+            size: 13,
+            weight: 700,
+            color: k === 0 ? '#fff' : C.muted,
+            align: 'center',
+          });
+          fillRR(c, 46, 25 + k * 32, bw, 16, 4, k === 0 ? C.teal : C.line);
+        }
+      },
+    );
+    flowNode(
+      ctx,
+      2,
+      at[2],
+      t,
+      'Strip personal data',
+      'Emails, phone numbers, keys and similar are replaced.',
+      (c, w) => {
+        for (let k = 0; k < 3; k++) {
+          fillRR(c, 16, 22 + k * 24, w - 32 - k * 20, 8, 4, C.line);
+        }
+        const bw = 70;
+        fillRR(c, 40, 20, bw, 12, 3, C.fg);
+        fillRR(c, 90, 68, 60, 12, 3, C.fg);
+        text(c, '[EMAIL_1]', 16, 108, { size: 14, font: MONO, color: C.muted });
+      },
+    );
+    flowNode(
+      ctx,
+      3,
+      at[3],
+      t,
+      'The AI',
+      'Told to treat case text as data, not instructions. No tools.',
+      (c, w) => {
+        fillRR(c, w / 2 - 36, 22, 72, 72, 14, C.teal);
+        text(c, 'AI', w / 2, 70, { size: 30, weight: 700, color: '#fff', align: 'center' });
+      },
+    );
+    flowNode(
+      ctx,
+      4,
+      at[4],
+      t,
+      'Next steps',
+      'Cites the past cases it used, or says no good match.',
+      (c, w) => {
+        for (let k = 0; k < 3; k++) fillRR(c, 16, 24 + k * 22, w - 90 - k * 16, 8, 4, C.lineStrong);
+        fillRR(c, w - 62, 18, 46, 24, 12, C.okBg, C.ok);
+        text(c, '[1] [2]', w - 39, 35, { size: 12, weight: 700, color: C.ok, align: 'center' });
+        fillRR(c, 16, 92, w - 32, 26, 6, C.warnBg, C.signal);
+        text(c, 'or: No good match', 28, 110, { size: 13.5, weight: 600, color: C.warn });
+      },
+    );
+    // travelling case token
+    const keys = at.map((a, i) => [a + 0.5, 60 + i * 242 + 95]);
+    let tx = keys[0][1];
+    for (let k = 1; k < keys.length; k++) {
+      if (t >= keys[k - 1][0])
+        tx = lerp(
+          keys[k - 1][1],
+          keys[k][1],
+          easeInOut(prog(t, keys[k][0] - 0.9, keys[k][0] - 0.1)),
+        );
+    }
+    withAlpha(ctx, appear(t, at[0] + 0.5, 0.3), () => {
+      fillRR(ctx, tx - 16, 118, 32, 18, 5, C.amber);
+      text(ctx, 'case', tx, 131, { size: 11, weight: 700, color: C.fg, align: 'center' });
+    });
+    // Level 2 only
+    withAlpha(ctx, appear(t, 5.0, 0.5), () => {
+      const x = 60 + 242;
+      fillRR(ctx, x, 418, 190, 48, 8, C.card, C.teal, 2);
+      text(ctx, 'Level 2 only', x + 95, 440, {
+        size: 16,
+        weight: 700,
+        color: C.teal,
+        align: 'center',
+      });
+      text(ctx, 'Level 1 never sees it', x + 95, 458, {
+        size: 13.5,
+        color: C.muted,
+        align: 'center',
+      });
+    });
+    // ratings (coming)
+    withAlpha(ctx, appear(t, 17.8, 0.6), () => {
+      const x = 60 + 242 * 4;
+      fillRR(ctx, x - 150, 418, 340, 110, 10, C.card, C.signal, 2);
+      text(ctx, 'Level 2 rates it', x - 134, 448, { size: 18, weight: 700 });
+      chip(ctx, 'Coming', x + 100, 430, { size: 14 });
+      fillRR(ctx, x - 134, 462, 100, 32, 6, C.card, C.lineStrong, 1.5);
+      text(ctx, 'Helpful', x - 84, 484, { size: 15, weight: 600, align: 'center' });
+      fillRR(ctx, x - 26, 462, 120, 32, 6, C.card, C.lineStrong, 1.5);
+      text(ctx, 'Not helpful', x + 34, 484, { size: 15, weight: 600, align: 'center' });
+      text(ctx, 'Kept for review. Never changes prompts by itself.', x - 134, 516, {
+        size: 13.5,
+        color: C.muted,
+      });
+    });
+    text(
+      ctx,
+      'Search is full-text, not embeddings. The model only receives redacted text.',
+      60,
+      606,
+      {
+        size: 14,
+        color: C.muted,
+      },
+    );
+  }
+
+  // ---- the real suggestion panel (output of the app's own code) ----
+  function sPanel(ctx, t) {
+    sceneLabel(ctx, 'Suggestions: real output', t);
+    withAlpha(ctx, appear(t, 0.3, 0.5), () => {
+      chip(ctx, 'Real output of the app code, demo case', 60, 78, {
+        size: 15,
+        bg: C.okBg,
+        border: C.ok,
+        color: C.ok,
+      });
+    });
+    const img = IMG.suggestion;
+    const sx = 32;
+    const sy = 72;
+    const sw = 936;
+    const sh = 396;
+    const scl = 800 / sw;
+    withAlpha(ctx, appear(t, 0.6, 0.6), () => {
+      ctx.save();
+      rr(ctx, 60, 128, 800, sh * scl, 10);
+      ctx.clip();
+      ctx.drawImage(img, sx, sy, sw, sh, 60, 128, 800, sh * scl);
+      ctx.restore();
+    });
+    const lines = [
+      [1.8, 'Next steps come from similar resolved cases'],
+      [3.4, 'The past cases used are listed underneath'],
+      [5.0, 'Ratings: coming next'],
+    ];
+    lines.forEach(([at, s], i) => {
+      withAlpha(ctx, appear(t, at, 0.45), () => {
+        const y = 190 + i * 76;
+        ctx.fillStyle = i === 2 ? C.signal : C.teal;
+        ctx.fillRect(900, y - 22, 4, 52);
+        para(ctx, s, 918, y, 300, { size: 18.5, lh: 23 });
+      });
+    });
+    text(
+      ctx,
+      'The model was unreachable in this capture, so the built-in rule-based fallback wrote these steps from the retrieved cases.',
+      60,
+      606,
+      { size: 14, color: C.muted },
+    );
+  }
+
   function sClose(ctx, t) {
     const size = 120;
     const lockW = size + 30 + 90 * 1.8;
     const mx = W / 2 - lockW / 2;
-    mark(ctx, mx, 120, size, 99 + 0 * t);
+    mark(ctx, mx, 110, size, 99 + 0 * t);
     withAlpha(ctx, appear(t, 0.1, 0.5), () => {
       ctx.drawImage(
         IMG.wordmark,
         mx + size + 30,
-        120 + size / 2 - (34 * 1.8) / 2 + 2,
+        110 + size / 2 - (34 * 1.8) / 2 + 2,
         90 * 1.8,
         34 * 1.8,
       );
     });
     withAlpha(ctx, appear(t, 0.6, 0.6), () => {
-      text(ctx, 'Log it once. Triage it fast.', W / 2, 300, {
+      text(ctx, 'Log it once. Triage it fast.', W / 2, 290, {
         size: 36,
         weight: 700,
         align: 'center',
@@ -739,37 +884,34 @@
     const lx = W / 2 - colW - 20;
     const rx = W / 2 + 20;
     withAlpha(ctx, appear(t, 1.5, 0.6), () => {
-      fillRR(ctx, lx, 350, colW, 190, 10, C.card, C.ok, 2);
-      text(ctx, 'Working today', lx + 24, 386, { size: 20, weight: 700, color: C.ok });
+      fillRR(ctx, lx, 340, colW, 230, 10, C.card, C.ok, 2);
+      text(ctx, 'Working today', lx + 24, 376, { size: 20, weight: 700, color: C.ok });
       [
         'Level 1 intake with a four-point check',
         'Level 2 case list and triage',
+        'Suggestions with citations (panel built)',
         'Admin dashboard of case counts',
       ].forEach((s, i) => {
         ctx.fillStyle = C.ok;
         ctx.beginPath();
-        ctx.arc(lx + 30, 421 + i * 36, 4, 0, Math.PI * 2);
+        ctx.arc(lx + 30, 411 + i * 36, 4, 0, Math.PI * 2);
         ctx.fill();
-        text(ctx, s, lx + 46, 427 + i * 36, { size: 18 });
+        text(ctx, s, lx + 46, 417 + i * 36, { size: 18 });
       });
     });
     withAlpha(ctx, appear(t, 2.3, 0.6), () => {
-      fillRR(ctx, rx, 350, colW, 190, 10, C.card, C.signal, 2);
-      text(ctx, 'Coming', rx + 24, 386, { size: 20, weight: 700, color: C.warn });
-      [
-        'Suggested next steps with citations',
-        'Ratings on each suggestion',
-        'Measured time saved (not yet tested)',
-      ].forEach((s, i) => {
+      fillRR(ctx, rx, 340, colW, 230, 10, C.card, C.signal, 2);
+      text(ctx, 'Coming', rx + 24, 376, { size: 20, weight: 700, color: C.warn });
+      ['Ratings on each suggestion', 'Measured time saved (not yet tested)'].forEach((s, i) => {
         ctx.fillStyle = C.signal;
         ctx.beginPath();
-        ctx.arc(rx + 30, 421 + i * 36, 4, 0, Math.PI * 2);
+        ctx.arc(rx + 30, 411 + i * 36, 4, 0, Math.PI * 2);
         ctx.fill();
-        text(ctx, s, rx + 46, 427 + i * 36, { size: 18 });
+        text(ctx, s, rx + 46, 417 + i * 36, { size: 18 });
       });
     });
     withAlpha(ctx, appear(t, 3.6, 0.6), () => {
-      text(ctx, 'Built at the hackathon', W / 2, 584, {
+      text(ctx, 'Case intake for the Level 2 technical team', W / 2, 610, {
         size: 18,
         color: C.muted,
         align: 'center',
@@ -782,7 +924,8 @@
     problem: sProblem,
     intake: sIntake,
     triage: sTriage,
-    suggest: sSuggest,
+    rag: sRag,
+    panel: sPanel,
     dashboard: sDashboard,
     close: sClose,
   };
@@ -792,7 +935,7 @@
       if (t < a || t > b) continue;
       const al = Math.min(prog(t, a, a + 0.25), 1 - prog(t, b - 0.25, b));
       withAlpha(ctx, al, () => {
-        const size = 25;
+        const size = 26;
         const lines = wrap(ctx, s, 1120, size, 600);
         const lh = 32;
         const bh = lines.length * lh + 20;
@@ -833,5 +976,5 @@
     ctx.restore();
   }
 
-  root.TriagoVideo = { W, H, DURATION, SCENES, CAPTIONS, load, render };
+  root.TriagoVideo = { W, H, DURATION, SCENES, CAPTIONS, IMG_FILES, load, render };
 })(globalThis);
