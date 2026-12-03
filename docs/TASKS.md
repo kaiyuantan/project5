@@ -70,7 +70,7 @@
 - [x] 4.6 (A) Tests: suggestions and search never leak other people's cases to Level 1; redact personal data before sending text to the LLM
 
 ## Phase 5: Ratings (A)
-- [ ] 5.1 Table: feedback (copy the SQL from `docs/SCHEMA.md`); thumbs up/down with an optional reason; one rating per person per suggestion
+- [x] 5.1 Table: feedback (copy the SQL from `docs/SCHEMA.md`); thumbs up/down with an optional reason; one rating per person per suggestion
 - [ ] 5.2 Helpfulness percentage shown on the Level 2 page
 
 ## Phase 7: Finish (A, then Both)
