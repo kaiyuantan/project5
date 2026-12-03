@@ -1,5 +1,7 @@
 # Triago: live demo script (5 to 7 minutes)
 
+Copy-paste sample inputs for every step (Level 1 cases, Level 2 notes and ratings, expected results): [`DEMO-INPUTS.md`](DEMO-INPUTS.md).
+
 This script was rehearsed click by click against the app on `main` (see the status box below for what is and is not in it). Page titles, button labels and URLs are the ones the app shows. Re-rehearse after any merge that changes a screen.
 
 > **Status of the build, say it out loud if asked.**
