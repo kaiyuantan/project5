@@ -1,1 +1,4 @@
 8.1	B	tests/feedback/5.1-feedback.test.ts	2026-12-03T07:58:58Z
+demo-fix	A	docs/DEMO.md	2026-12-03T08:19:48Z
+demo-fix	A	src/modules/rag/redact.ts	2026-12-03T08:19:48Z
+demo-fix	A	tests/permissions/4.6-redact.test.ts	2026-12-03T08:19:48Z
