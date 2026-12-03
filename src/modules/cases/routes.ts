@@ -7,6 +7,7 @@ import {
   secureRouter,
 } from '../../middleware/authz.js';
 import { getPool } from '../../db/client.js';
+import { aiRateLimit } from '../../middleware/rate-limit.js';
 import {
   attachmentDownloadHandler,
   readMultipartFile,
@@ -86,7 +87,8 @@ export function createCasesRouter(
     );
   });
 
-  router.post('/', gate, async (req, res) => {
+  // Submitting screens the case with the model: limited per person (src/middleware/rate-limit.ts).
+  router.post('/', gate, aiRateLimit(), async (req, res) => {
     const principal = principalOf(req);
     // Plain form posts are urlencoded (already parsed). With a screenshot the browser script
     // sends multipart, with the CSRF token in the X-CSRF-Token header (the CSRF middleware

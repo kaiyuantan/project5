@@ -84,3 +84,19 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
 export function loginRateLimit(overrides: Partial<RateLimitOptions> = {}): RequestHandler {
   return createRateLimiter({ windowMs: 15 * 60_000, max: 10, ...overrides });
 }
+
+/** Counts per signed-in person; falls back to the IP if a route forgot its permission gate. */
+export const byPrincipal = (req: Request): string =>
+  req.principal ? `p:${req.principal.id}` : `ip:${byIp(req)}`;
+
+/**
+ * Routes that call the model (screening on case submit, suggestion generation): 20 requests
+ * per person per 10 minutes. Each call costs money and time, so one account (or a stolen
+ * session) can't run up the bill or tie up the model. Mount it after the permission gate, so
+ * the principal is known:
+ *
+ *   router.post('/:caseId', requirePermission('suggestion:read'), aiRateLimit(), handler);
+ */
+export function aiRateLimit(overrides: Partial<RateLimitOptions> = {}): RequestHandler {
+  return createRateLimiter({ windowMs: 10 * 60_000, max: 20, key: byPrincipal, ...overrides });
+}

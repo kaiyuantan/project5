@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../middleware/errors.js';
 import { requirePermission, secureRouter } from '../../middleware/authz.js';
+import { aiRateLimit } from '../../middleware/rate-limit.js';
 import { getMyRating, panelRatingFor, type CurrentRating } from '../feedback/ratings.js';
 import { getHelpfulness, helpfulnessFor, type Helpfulness } from '../reports/helpfulness.js';
 import { getLatestSuggestion, suggestForCase } from './generate.js';
@@ -82,7 +83,8 @@ export function createRagRouter(service: SuggestionService = defaultService) {
     );
   });
 
-  router.post('/:caseId', gate, async (req, res) => {
+  // Generating calls the model: limited per person (src/middleware/rate-limit.ts).
+  router.post('/:caseId', gate, aiRateLimit(), async (req, res) => {
     const caseId = caseIdOf(req.params.caseId);
     try {
       await service.generate(caseId);
