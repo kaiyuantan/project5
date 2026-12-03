@@ -7,8 +7,8 @@ Owners: **A** = accounts, permissions, security, audit, admin. **B** = cases, sc
 ## Phase 0: Decide and set up (Both)
 - [ ] 0.1 Confirm the open decisions in `docs/PLAN.md` (language, database, embeddings, LLM privacy, hosting, deadline)
 - [ ] 0.2 Agree the schema and the permission list, then freeze them. Changes after this need both people
-- [ ] 0.3 Project skeleton: `package.json`, TypeScript, lint, formatter, test runner, `npm start`, `docker-compose.yml` for Postgres
-- [ ] 0.4 Migrations tool and a first migration; separate database users for the app and for migrations
+- [x] 0.3 Project skeleton: `package.json`, TypeScript, lint, formatter, test runner, `npm start`, `docker-compose.yml` for Postgres
+- [ ] 0.4 Migrations tool and a first migration; separate database users for the app and for migrations (migration runner and first migration done; separate database users still to do)
 - [ ] 0.5 Write the golden set and the seed corpus (start now; slow and needed later). Target 30 resolved cases and 30 test cases
 
 ## Phase 1: Accounts and permissions (A)
