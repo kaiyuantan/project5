@@ -1,4 +1,4 @@
-/* global document */
+/* global document, window */
 // Live checklist for the case form. Plain JavaScript, no framework; loaded as a file
 // because the CSP forbids inline scripts. Keep the "done" rule in step with buildChecklist()
 // in case-form.ts: an item is done when something non-blank is entered (or a file chosen).
@@ -31,4 +31,37 @@
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   update();
+
+  // With a screenshot chosen, send the form as multipart. The CSRF middleware cannot read a
+  // multipart body, so the token goes in the X-CSRF-Token header. With no file (or no fetch
+  // support) the form posts normally, urlencoded, with the hidden _csrf field.
+  form.addEventListener('submit', function (event) {
+    var fileInput = form.querySelector('input[type="file"]');
+    var tokenInput = form.querySelector('input[name="_csrf"]');
+    if (!window.fetch || !window.FormData || !fileInput || !tokenInput) return;
+    if (!fileInput.files || fileInput.files.length === 0) return;
+    event.preventDefault();
+    window
+      .fetch(form.action, {
+        method: 'POST',
+        body: new window.FormData(form),
+        headers: { 'X-CSRF-Token': tokenInput.value },
+        credentials: 'same-origin',
+      })
+      .then(function (res) {
+        if (res.redirected) {
+          window.location.assign(res.url);
+          return undefined;
+        }
+        // Validation errors come back as the form page again: show it.
+        return res.text().then(function (html) {
+          document.open();
+          document.write(html);
+          document.close();
+        });
+      })
+      .catch(function () {
+        progress.textContent = 'Could not send the case. Check your connection and try again.';
+      });
+  });
 })();

@@ -1,8 +1,20 @@
 import { fileURLToPath } from 'node:url';
-import type { Request } from 'express';
 import type { QueryResult, QueryResultRow } from 'pg';
-import { principalOf, requirePermission, secureRouter } from '../../middleware/authz.js';
+import {
+  principalOf,
+  requireAnyPermission,
+  requirePermission,
+  secureRouter,
+} from '../../middleware/authz.js';
 import { getPool } from '../../db/client.js';
+import {
+  attachmentDownloadHandler,
+  detectImageType,
+  MAX_UPLOAD_BYTES,
+  readMultipartFile,
+  saveScreenshot,
+  type UploadedFile,
+} from './attachments.js';
 import {
   CASE_FIELDS,
   renderCaseForm,
@@ -46,14 +58,12 @@ export function createInsertCase(db: () => Queryable): CaseStore {
 export const insertCase: CaseStore = createInsertCase(getPool);
 
 /**
- * Hook for task 2.3 (uploads). Called after the case row exists, with the new case id.
- * TODO(2.3): store the screenshot here (attachments.ts), and make the screenshot required
- * once uploads work. Until then the screenshot input renders but nothing is stored, and
- * the form posts urlencoded so the CSRF field in the body is readable by the CSRF middleware.
- * Multipart uploads must send the token in the X-CSRF-Token header (see src/middleware/csrf.ts).
+ * Stores the screenshot for a case that was just created. Swappable so route tests need no
+ * database or disk. The default is attachments.ts (task 2.3): real type check, size cap,
+ * random name, stored outside the web root.
  */
-export type ScreenshotHook = (req: Request, caseId: string) => Promise<void>;
-const noScreenshotYet: ScreenshotHook = async () => {};
+export type ScreenshotSaver = (caseId: string, file: UploadedFile) => Promise<unknown>;
+const defaultSaveScreenshot: ScreenshotSaver = (caseId, file) => saveScreenshot(caseId, file);
 
 /**
  * Bare minimum so the NOT NULL columns are never fed non-strings or blanks.
@@ -62,8 +72,7 @@ const noScreenshotYet: ScreenshotHook = async () => {};
  */
 const MAX_FIELD_CHARS = 5000;
 
-function readValues(req: Request): CaseFormValues {
-  const body: unknown = req.body;
+function readValues(body: unknown): CaseFormValues {
   const source = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   const out = {} as CaseFormValues;
   for (const field of CASE_FIELDS) {
@@ -91,9 +100,17 @@ const EMPTY: CaseFormValues = { problem: '', recent_events: '', what_was_tried: 
 const CSS_DIR = fileURLToPath(new URL('../../public/css/', import.meta.url));
 const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 
+/** Checked before the case is saved, so a bad file never leaves a case without its screenshot. */
+function screenshotError(file: UploadedFile | undefined): string | undefined {
+  if (!file) return undefined;
+  if (file.bytes.length > MAX_UPLOAD_BYTES) return 'The file is too large (5 MB maximum).';
+  if (!detectImageType(file.bytes)) return 'Only PNG, JPEG or WebP images are allowed.';
+  return undefined;
+}
+
 export function createCasesRouter(
   store: CaseStore = insertCase,
-  afterCreate: ScreenshotHook = noScreenshotYet,
+  saveShot: ScreenshotSaver = defaultSaveScreenshot,
 ) {
   const router = secureRouter();
   const gate = requirePermission(CREATE_PERMISSION);
@@ -111,8 +128,23 @@ export function createCasesRouter(
 
   router.post('/', gate, async (req, res) => {
     const principal = principalOf(req);
-    const values = readValues(req);
-    const errors = basicErrors(values);
+    // Plain form posts are urlencoded (already parsed). With a screenshot the browser script
+    // sends multipart, with the CSRF token in the X-CSRF-Token header (the CSRF middleware
+    // cannot read a multipart body). We read it here, after the CSRF and permission checks.
+    let body: unknown = req.body;
+    let file: UploadedFile | undefined;
+    if (req.is('multipart/form-data')) {
+      const parsed = await readMultipartFile(req);
+      body = parsed.fields;
+      file = parsed.file && parsed.file.bytes.length > 0 ? parsed.file : undefined;
+    }
+    const values = readValues(body);
+    const fieldErrors = basicErrors(values);
+    const shotProblem = screenshotError(file);
+    const errors =
+      fieldErrors || shotProblem
+        ? { ...(fieldErrors ?? {}), ...(shotProblem ? { screenshot: shotProblem } : {}) }
+        : undefined;
     if (errors) {
       res
         .status(400)
@@ -126,10 +158,18 @@ export function createCasesRouter(
       recentEvents: values.recent_events.trim(),
       whatWasTried: values.what_was_tried.trim(),
     });
-    await afterCreate(req, caseId);
+    // TODO(2.4): make the screenshot required here (the story needs all four details).
+    if (file) await saveShot(caseId, file);
     // TODO(2.5): redirect to the case detail page once it exists.
     res.redirect(303, `/cases/new?saved=${caseId}`);
   });
+
+  // Screenshots follow their case: Level 1 only their own, Level 2 all (checked in the handler).
+  router.get(
+    '/:caseId/attachments/:attachmentId',
+    requireAnyPermission('case:read:own', 'case:read:all'),
+    attachmentDownloadHandler(),
+  );
 
   router.get('/assets/cases.css', gate, (_req, res, next) => {
     res.sendFile('cases.css', { root: CSS_DIR }, (err) => err && next(err));
