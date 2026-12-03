@@ -1,6 +1,7 @@
 import { escapeHtml } from '../../cases/views/case-form.js';
 import type { CurrentRating } from '../../feedback/ratings.js';
 import { renderRatingForm } from '../../feedback/views/rating-form.js';
+import { renderHelpfulness, type Helpfulness } from '../../reports/helpfulness.js';
 import type { PanelSuggestion } from './suggestion-types.js';
 
 export interface PanelOptions {
@@ -11,6 +12,11 @@ export interface PanelOptions {
    * with their current rating. Get it from `panelRatingFor()` in src/modules/feedback.
    */
   rating?: { current: CurrentRating | null } | undefined;
+  /**
+   * How helpful suggestions have been overall (5.2), counts only. Get it from `helpfulnessFor()`
+   * in src/modules/reports/helpfulness.ts, which leaves it unset for anyone without suggestion:read.
+   */
+  helpfulness?: Helpfulness | undefined;
 }
 
 /** Splits the model text into next steps: one per non-empty line, list markers removed. */
@@ -75,6 +81,7 @@ export function renderSuggestionPanel(
   return `<section class="suggestion-panel" aria-labelledby="suggestion-heading">
     <link rel="stylesheet" href="/suggestions/assets/suggestions.css">
     <h2 id="suggestion-heading">Suggested next steps</h2>
+    ${opts.helpfulness ? renderHelpfulness(opts.helpfulness) : ''}
     ${content}
   </section>`;
 }

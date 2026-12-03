@@ -21,6 +21,7 @@ import { renderCaseDetail, type CaseDetailView } from './views/case-detail.js';
 import { renderCaseList } from './views/case-list.js';
 import { logger } from '../../config/logger.js';
 import { getLatestSuggestion } from '../rag/generate.js';
+import { getHelpfulness, helpfulnessFor, type HelpfulnessLookup } from '../reports/helpfulness.js';
 import { renderSuggestionPanel } from '../rag/views/suggestion-panel.js';
 import type { PanelSuggestion } from '../rag/views/suggestion-types.js';
 
@@ -35,6 +36,7 @@ const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 export function createListRouter(
   queries: CaseQueries = caseQueries,
   latestSuggestion: SuggestionLookup = (caseId) => getLatestSuggestion(caseId),
+  helpfulness: HelpfulnessLookup = () => getHelpfulness(),
 ) {
   const router = secureRouter();
   const canRead = requireAnyPermission('case:read:own', 'case:read:all');
@@ -108,8 +110,16 @@ export function createListRouter(
   ): Promise<string | undefined> {
     if (!can(principal, 'suggestion:read')) return undefined;
     try {
-      const latest = await latestSuggestion(caseId);
-      return renderSuggestionPanel(latest, { csrfToken: String(csrfToken ?? ''), caseId });
+      // The figure (5.2) never throws: on failure the panel shows without it.
+      const [latest, figure] = await Promise.all([
+        latestSuggestion(caseId),
+        helpfulnessFor(principal, helpfulness),
+      ]);
+      return renderSuggestionPanel(latest, {
+        csrfToken: String(csrfToken ?? ''),
+        caseId,
+        helpfulness: figure,
+      });
     } catch (err) {
       logger.warn('suggestion panel unavailable', {
         reason: err instanceof Error ? err.name : 'unknown',
