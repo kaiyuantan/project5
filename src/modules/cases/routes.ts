@@ -9,19 +9,13 @@ import {
 import { getPool } from '../../db/client.js';
 import {
   attachmentDownloadHandler,
-  detectImageType,
-  MAX_UPLOAD_BYTES,
   readMultipartFile,
   saveScreenshot,
   type UploadedFile,
 } from './attachments.js';
-import {
-  CASE_FIELDS,
-  renderCaseForm,
-  type CaseField,
-  type CaseFormValues,
-  type CaseFormView,
-} from './views/case-form.js';
+import { readValues, validateCase } from './validation.js';
+import { renderCaseForm, type CaseFormValues } from './views/case-form.js';
+import { recordScreening, screenCase, type ScreeningRecorder } from '../screening/index.js';
 
 /** The permission every route in this file names. */
 export const CREATE_PERMISSION = 'case:create';
@@ -65,34 +59,6 @@ export const insertCase: CaseStore = createInsertCase(getPool);
 export type ScreenshotSaver = (caseId: string, file: UploadedFile) => Promise<unknown>;
 const defaultSaveScreenshot: ScreenshotSaver = (caseId, file) => saveScreenshot(caseId, file);
 
-/**
- * Bare minimum so the NOT NULL columns are never fed non-strings or blanks.
- * TODO(2.4): replace with the real validation (lengths, screening, "Please provide more
- * information") in validation.ts.
- */
-const MAX_FIELD_CHARS = 5000;
-
-function readValues(body: unknown): CaseFormValues {
-  const source = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-  const out = {} as CaseFormValues;
-  for (const field of CASE_FIELDS) {
-    const v = source[field];
-    out[field] = typeof v === 'string' ? v : '';
-  }
-  return out;
-}
-
-function basicErrors(values: CaseFormValues): CaseFormView['errors'] {
-  const errors: NonNullable<CaseFormView['errors']> = {};
-  for (const field of CASE_FIELDS) {
-    if (values[field].trim() === '') errors[field as CaseField] = 'Please fill this in.';
-    else if (values[field].length > MAX_FIELD_CHARS) {
-      errors[field as CaseField] = `Please keep this under ${MAX_FIELD_CHARS} characters.`;
-    }
-  }
-  return Object.keys(errors).length > 0 ? errors : undefined;
-}
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMPTY: CaseFormValues = { problem: '', recent_events: '', what_was_tried: '' };
 
@@ -100,17 +66,10 @@ const EMPTY: CaseFormValues = { problem: '', recent_events: '', what_was_tried: 
 const CSS_DIR = fileURLToPath(new URL('../../public/css/', import.meta.url));
 const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 
-/** Checked before the case is saved, so a bad file never leaves a case without its screenshot. */
-function screenshotError(file: UploadedFile | undefined): string | undefined {
-  if (!file) return undefined;
-  if (file.bytes.length > MAX_UPLOAD_BYTES) return 'The file is too large (5 MB maximum).';
-  if (!detectImageType(file.bytes)) return 'Only PNG, JPEG or WebP images are allowed.';
-  return undefined;
-}
-
 export function createCasesRouter(
   store: CaseStore = insertCase,
   saveShot: ScreenshotSaver = defaultSaveScreenshot,
+  record: ScreeningRecorder = recordScreening,
 ) {
   const router = secureRouter();
   const gate = requirePermission(CREATE_PERMISSION);
@@ -139,17 +98,22 @@ export function createCasesRouter(
       file = parsed.file && parsed.file.bytes.length > 0 ? parsed.file : undefined;
     }
     const values = readValues(body);
-    const fieldErrors = basicErrors(values);
-    const shotProblem = screenshotError(file);
-    const errors =
-      fieldErrors || shotProblem
-        ? { ...(fieldErrors ?? {}), ...(shotProblem ? { screenshot: shotProblem } : {}) }
-        : undefined;
-    if (errors) {
+    const outcome = await screenCase(values);
+    const check = validateCase(values, file, outcome);
+    if (Object.keys(check.errors).length > 0) {
+      // A thin case is blocked and not saved, but the attempt is recorded (case_id empty).
+      if (!outcome.complete) await record(principal.id, outcome, null);
       res
         .status(400)
         .type('html')
-        .send(renderCaseForm({ csrfToken: String(res.locals.csrfToken ?? ''), values, errors }));
+        .send(
+          renderCaseForm({
+            csrfToken: String(res.locals.csrfToken ?? ''),
+            values,
+            errors: check.errors,
+            ...(check.summary ? { summary: check.summary } : {}),
+          }),
+        );
       return;
     }
     const caseId = await store({
@@ -158,8 +122,9 @@ export function createCasesRouter(
       recentEvents: values.recent_events.trim(),
       whatWasTried: values.what_was_tried.trim(),
     });
-    // TODO(2.4): make the screenshot required here (the story needs all four details).
+    // The screenshot is optional; if one was sent it was already checked above.
     if (file) await saveShot(caseId, file);
+    await record(principal.id, outcome, caseId);
     // TODO(2.5): redirect to the case detail page once it exists.
     res.redirect(303, `/cases/new?saved=${caseId}`);
   });

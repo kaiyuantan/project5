@@ -50,6 +50,8 @@ export interface CaseFormView {
   values: CaseFormValues;
   /** Field-level messages, keyed by field name or "screenshot". */
   errors?: Partial<Record<CaseField | 'screenshot', string>>;
+  /** Banner shown when the case was blocked, e.g. "Please provide more information". */
+  summary?: string;
   /** Id of a case just saved, to show a confirmation. */
   savedId?: string;
 }
@@ -90,6 +92,9 @@ export function renderCaseForm(view: CaseFormView): string {
   const items = buildChecklist(view.values, false);
   const doneCount = items.filter((i) => i.done).length;
   const shotError = view.errors?.screenshot;
+  const summary = view.summary
+    ? `<p class="error-summary" role="alert">${escapeHtml(view.summary)}. Each item below says what is missing.</p>`
+    : '';
 
   const checklist = items
     .map(
@@ -118,13 +123,14 @@ export function renderCaseForm(view: CaseFormView): string {
   <main class="case-page">
     <h1>Log a case</h1>
     ${saved}
+    ${summary}
     <div class="case-layout">
       <form method="post" action="/cases" class="case-form" id="case-form" novalidate>
         <input type="hidden" name="_csrf" value="${escapeHtml(view.csrfToken)}">
 ${textarea('problem', view)}
         <div class="field">
-          <label for="screenshot">Screenshot</label>
-          <p class="hint" id="screenshot-hint">A picture of the problem on screen (PNG, JPEG or WebP).</p>
+          <label for="screenshot">Screenshot (optional)</label>
+          <p class="hint" id="screenshot-hint">Optional. A picture of the problem on screen (PNG, JPEG or WebP).</p>
           <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp" aria-describedby="screenshot-hint" data-checklist="screenshot">${shotErrorHtml}
           <!-- TODO(2.3): real upload handling (type check, size cap, storage) lives in attachments.ts. -->
         </div>
