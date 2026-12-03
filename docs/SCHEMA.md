@@ -90,8 +90,10 @@ CREATE TABLE cases (
 CREATE INDEX cases_created_by_idx ON cases (created_by);
 CREATE INDEX cases_status_idx ON cases (status);
 
--- The screenshot is required by the app (checked in validation), not by the database,
--- because the file is stored after the case row exists.
+-- The screenshot is optional ("recommended" in the form; decided by A, 2026-12-03): the app
+-- accepts a case without one and only rejects a bad file (wrong type or too large). It is never
+-- enforced by the database, because the file is stored after the case row exists.
+-- (The merged 2.1 migration still carries the older wording; comments only, no schema change.)
 CREATE TABLE attachments (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   case_id       uuid NOT NULL REFERENCES cases (id),
