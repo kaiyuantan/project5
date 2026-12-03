@@ -10,3 +10,5 @@ ui-26	B	src/public/css/cases.css	2026-12-03T06:32:14Z
 ui-26	B	src/public/css/case-list.css	2026-12-03T06:32:14Z
 ui-26	B	src/views/page-header.ts	2026-12-03T06:32:14Z
 ui-26	B	tests/cases	2026-12-03T06:32:14Z
+4.6	A	src/modules/rag/redact.ts	2026-12-03T06:41:35Z
+4.6	A	tests/permissions/4.6-*.test.ts	2026-12-03T06:41:35Z
