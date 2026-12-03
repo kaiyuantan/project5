@@ -1,5 +1,3 @@
-video2	A	site/media/**	2026-12-03T07:26:06Z
-video2	A	site/video/**	2026-12-03T07:26:06Z
 8.1	B	tests/feedback/5.1-feedback.test.ts	2026-12-03T07:58:58Z
 brand-cases	A	src/views/page-header.ts	2026-12-03T08:02:09Z
 brand-cases	A	src/modules/cases/views/case-list.ts	2026-12-03T08:02:09Z
