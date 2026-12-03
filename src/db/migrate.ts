@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { loadEnvFile } from '../config/load-env.js';
@@ -82,7 +82,13 @@ export async function migrate({
 }
 
 // Run directly with `npm run migrate`
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Compare resolved paths (Windows drive-letter case differs between shells).
+const samePath = (a: string, b: string): boolean =>
+  process.platform === 'win32'
+    ? resolve(a).toLowerCase() === resolve(b).toLowerCase()
+    : resolve(a) === resolve(b);
+
+if (process.argv[1] && samePath(fileURLToPath(import.meta.url), process.argv[1])) {
   loadEnvFile();
   const url = process.env.DATABASE_URL;
   if (!url) {

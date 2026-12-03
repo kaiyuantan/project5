@@ -4,6 +4,7 @@
  * roles are never overwritten), so running it twice changes nothing.
  * Never logs passwords or hashes.
  */
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { hashPassword, MAX_PASSWORD_LENGTH } from '../../auth/password.js';
@@ -139,7 +140,13 @@ async function seedOne(
 }
 
 // Run directly with `npm run seed`
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Compare resolved paths (Windows drive-letter case differs between shells).
+const samePath = (a: string, b: string): boolean =>
+  process.platform === 'win32'
+    ? resolve(a).toLowerCase() === resolve(b).toLowerCase()
+    : resolve(a) === resolve(b);
+
+if (process.argv[1] && samePath(fileURLToPath(import.meta.url), process.argv[1])) {
   loadEnvFile();
   const url = process.env.DATABASE_URL;
   if (!url) {
