@@ -316,7 +316,15 @@ describeWithDb('2.6 case access and escaping (real app, real database)', () => {
         expect([page, r.status]).toEqual([page, 200]);
         expect(r.headers['content-type']).toMatch(/^text\/html/);
         expectNoInjectedMarkup(page, r.text);
-        expectEscaped(page, r.text, [...fields]);
+        if (page.includes('list')) {
+          // The list shows the problem text as a title cut to 80 characters, so only the start
+          // of the payload is on the page. It must still be escaped (and no raw markup, above).
+          for (const n of fields) {
+            expect([page, r.text.includes(escapedPayload(n)[0]!)]).toEqual([page, true]);
+          }
+        } else {
+          expectEscaped(page, r.text, [...fields]);
+        }
         if (page.includes('detail')) expect(r.text).toContain(ESCAPED_FILENAME);
         expectStrictCsp(page, r.headers);
       }
