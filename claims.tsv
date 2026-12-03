@@ -5,3 +5,5 @@
 4.5	B	tests/rag/4.5-suggestion-panel.test.ts	2026-12-03T06:42:48Z
 video	A	site/media/**	2026-12-03T07:00:05Z
 video	A	site/video/**	2026-12-03T07:00:05Z
+redact-wire	B	src/modules/rag/generate.ts	2026-12-03T07:11:07Z
+redact-wire	B	tests/rag/4.4-generate.test.ts	2026-12-03T07:11:07Z
