@@ -32,8 +32,10 @@ interface Ctx {
   /** A signed-in client per role (anonymous has no session). */
   as: Record<Role, Client>;
   users: Record<Exclude<Role, 'anonymous'>, TestUser>;
-  /** A screenshot uploaded by level1 through POST /cases. */
+  /** A screenshot uploaded by level1 through POST /cases (its case is level1's case). */
   attachment: { caseId: string; attachmentId: string };
+  /** A case filed by otherLevel1, which level1 must never see. */
+  otherCaseId: string;
 }
 
 interface RouteSpec {
@@ -42,8 +44,8 @@ interface RouteSpec {
   expect: Expected;
   /** Sends the request as `role`. Defaults to a plain request to the route's own path. */
   send?: (ctx: Ctx, role: Role) => Promise<Reply>;
-  /** Extra checks on a reply. */
-  check?: (reply: Reply, role: Role) => void;
+  /** Extra checks on a reply, run right after each role's request. */
+  check?: (reply: Reply, role: Role, ctx: Ctx) => void | Promise<void>;
   /** Checks side effects after every role has been tried. */
   after?: (ctx: Ctx) => Promise<void>;
 }
@@ -64,6 +66,13 @@ const CASE_CREATE: Expected = {
   level2: 403,
   admin: 403,
 };
+
+/** case:read:own or case:read:all: every signed-in role. */
+const CASE_READ: Expected = { ...ALL(200), anonymous: 401 };
+
+const caseStatus = async (ctx: Ctx, id: string) =>
+  (await ctx.t.db.query<{ status: string }>('SELECT status FROM cases WHERE id = $1', [id]))
+    .rows[0]!.status;
 
 /** A state-changing request with a CSRF token fetched like a browser (GET /login page). */
 async function post(client: Client, path: string, form: Record<string, string>): Promise<Reply> {
@@ -111,13 +120,13 @@ const MATRIX: Record<string, RouteSpec> = {
     expect: { ...CASE_CREATE, level1: 303, otherLevel1: 303 },
     send: (ctx, role) => post(ctx.as[role], '/cases', VALID_CASE),
     after: async (ctx) => {
-      // One case each for the two level1 users (plus the setup upload), none for anyone else.
+      // One case each for the two level1 users (plus one each from setup), none for anyone else.
       const { rows } = await ctx.t.db.query<{ created_by: string; n: number }>(
         'SELECT created_by, count(*)::int AS n FROM cases GROUP BY created_by',
       );
       expect(Object.fromEntries(rows.map((r) => [r.created_by, r.n]))).toEqual({
         [ctx.users.level1.id]: 2,
-        [ctx.users.otherLevel1.id]: 1,
+        [ctx.users.otherLevel1.id]: 2,
       });
     },
   },
@@ -135,6 +144,50 @@ const MATRIX: Record<string, RouteSpec> = {
       else expect(r.headers['content-type'] ?? '').not.toContain('image');
     },
   },
+  'GET /cases': {
+    rule: 'case:read:own lists only your cases; case:read:all lists every case',
+    expect: CASE_READ,
+    check: (r, role, ctx) => {
+      if (r.status !== 200) return;
+      const mine = ctx.attachment.caseId; // level1's
+      const theirs = ctx.otherCaseId; // otherLevel1's
+      const shown = { mine: r.text.includes(mine), theirs: r.text.includes(theirs) };
+      const want =
+        role === 'level1'
+          ? { mine: true, theirs: false }
+          : role === 'otherLevel1'
+            ? { mine: false, theirs: true }
+            : { mine: true, theirs: true };
+      expect([role, shown]).toEqual([role, want]);
+    },
+  },
+  'GET /cases/:caseId': {
+    // level1's case. Another level1 gets the same 404 as a case that does not exist.
+    rule: 'case:read:own (own cases only) or case:read:all',
+    expect: { anonymous: 401, level1: 200, otherLevel1: 404, level2: 200, admin: 200 },
+    send: (ctx, role) => ctx.as[role].request('GET', `/cases/${ctx.attachment.caseId}`),
+    check: (r) => {
+      expect(r.text.includes(VALID_CASE.problem)).toBe(r.status === 200);
+    },
+  },
+  'POST /cases/:caseId/status': {
+    rule: 'case:update:status (level2 only)',
+    expect: { anonymous: 401, level1: 403, otherLevel1: 403, level2: 303, admin: 403 },
+    // Everyone else tries to resolve the case; level2 moves it to in_progress.
+    send: (ctx, role) =>
+      post(
+        ctx.as[role],
+        `/cases/${ctx.attachment.caseId}/status`,
+        role === 'level2'
+          ? { status: 'in_progress' }
+          : { status: 'resolved', resolution: `forged by ${role}` },
+      ),
+    check: async (_r, role, ctx) => {
+      const expected = ROLES.indexOf(role) < ROLES.indexOf('level2') ? 'new' : 'in_progress';
+      expect([role, await caseStatus(ctx, ctx.attachment.caseId)]).toEqual([role, expected]);
+    },
+  },
+  'GET /cases/assets/case-list.css': { rule: 'case:read:own or case:read:all', expect: CASE_READ },
   'GET /cases/assets/cases.css': { rule: 'case:create', expect: CASE_CREATE },
   'GET /cases/assets/case-form.client.js': { rule: 'case:create', expect: CASE_CREATE },
 };
@@ -175,7 +228,12 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
       [users.level1.id],
     );
     expect(rows).toHaveLength(1);
-    ctx = { t, as, users, attachment: rows[0]! };
+
+    const other = await post(as.otherLevel1, '/cases', VALID_CASE);
+    expect(other.status).toBe(303);
+    const otherCaseId = /^\/cases\/([0-9a-f-]{36})$/.exec(String(other.headers.location))?.[1];
+    expect(otherCaseId).toBeDefined();
+    ctx = { t, as, users, attachment: rows[0]!, otherCaseId: otherCaseId! };
   }, 60_000);
 
   afterAll(async () => {
@@ -197,7 +255,7 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
           ? await spec.send(ctx, role)
           : await ctx.as[role].request(method, path);
         got[role] = reply.status;
-        spec.check?.(reply, role);
+        await spec.check?.(reply, role, ctx);
       }
       // One assertion for the whole row, so a failure shows every role at once.
       expect(got).toEqual(spec.expect);
@@ -219,6 +277,24 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
     }
   });
 
+  it('a signed-out browser asking for a gated page is sent to sign in, never served', async () => {
+    for (const [route, spec] of Object.entries(MATRIX)) {
+      const [method, path] = route.split(' ') as [string, string];
+      if (method !== 'GET' || spec.expect.anonymous !== 401) continue;
+      const concrete = path
+        .replace(':caseId', ctx.attachment.caseId)
+        .replace(':attachmentId', ctx.attachment.attachmentId);
+      const r = await ctx.as.anonymous.request('GET', concrete, {
+        headers: { accept: 'text/html,application/xhtml+xml' },
+      });
+      expect([route, r.status, r.headers.location]).toEqual([
+        route,
+        302,
+        `/login?next=${encodeURIComponent(concrete)}`,
+      ]);
+    }
+  });
+
   it('gated routes stay gated under path tricks (case, trailing slash, encoding)', async () => {
     for (const path of ['/CASES/NEW', '/cases/new/', '/cases/%6eew', '/cases//new']) {
       const anon = await ctx.as.anonymous.request('GET', path);
@@ -230,7 +306,7 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
 
   it('unknown routes are 404 for everyone, never a 200', async () => {
     for (const role of ROLES) {
-      for (const path of ['/admin', '/users', '/cases/assets/../routes.ts', '/cases/new.bak']) {
+      for (const path of ['/admin', '/users', '/cases/assets/../routes.ts', '/cases/a/b/c']) {
         const reply = await ctx.as[role].request('GET', path);
         expect([role, path, reply.status]).toEqual([role, path, 404]);
       }
