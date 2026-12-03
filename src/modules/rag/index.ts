@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../middleware/errors.js';
 import { requirePermission, secureRouter } from '../../middleware/authz.js';
+import { getMyRating, panelRatingFor, type CurrentRating } from '../feedback/ratings.js';
 import { getLatestSuggestion, suggestForCase } from './generate.js';
 import { renderSuggestionPanel } from './views/suggestion-panel.js';
 import type { PanelSuggestion } from './views/suggestion-types.js';
@@ -17,6 +18,8 @@ export const mountPath = '/suggestions';
 export interface SuggestionService {
   getLatest(caseId: string): Promise<PanelSuggestion | null>;
   generate(caseId: string): Promise<PanelSuggestion>;
+  /** The viewer's current rating (5.1). Optional: without it the thumbs show no current rating. */
+  getMyRating?(suggestionId: string, principalId: string): Promise<CurrentRating | null>;
 }
 
 // generate.ts (4.4) opens no database connection and reads no API key when imported: the pool
@@ -24,6 +27,7 @@ export interface SuggestionService {
 const defaultService: SuggestionService = {
   getLatest: (caseId) => getLatestSuggestion(caseId),
   generate: (caseId) => suggestForCase(caseId),
+  getMyRating: (suggestionId, principalId) => getMyRating(suggestionId, principalId),
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,10 +58,17 @@ export function createRagRouter(service: SuggestionService = defaultService) {
   router.get('/:caseId', gate, async (req, res) => {
     const caseId = caseIdOf(req.params.caseId);
     const latest = await service.getLatest(caseId);
+    // Thumbs up/down only for people who may rate (suggestion:rate: Level 2, not admin).
+    const rating = latest
+      ? await panelRatingFor(req.principal, latest.id, (s, p) =>
+          service.getMyRating ? service.getMyRating(s, p) : Promise.resolve(null),
+        )
+      : undefined;
     res.type('html').send(
       renderSuggestionPanel(latest, {
         csrfToken: String(res.locals.csrfToken ?? ''),
         caseId,
+        rating,
       }),
     );
   });

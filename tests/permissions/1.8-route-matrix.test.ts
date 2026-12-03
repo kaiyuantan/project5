@@ -36,6 +36,8 @@ interface Ctx {
   attachment: { caseId: string; attachmentId: string };
   /** A case filed by otherLevel1, which level1 must never see. */
   otherCaseId: string;
+  /** A stored suggestion on level1's case, for the rating route (5.1). */
+  suggestionId: string;
 }
 
 interface RouteSpec {
@@ -224,6 +226,18 @@ const MATRIX: Record<string, RouteSpec> = {
     expect: { anonymous: 401, level1: 403, otherLevel1: 403, level2: 303, admin: 303 },
     send: (ctx, role) => post(ctx.as[role], `/suggestions/${ctx.attachment.caseId}`, {}),
   },
+  // Ratings (5.1): suggestion:rate is level2 only (admin may read suggestions, not rate them).
+  'POST /feedback/:suggestionId': {
+    rule: 'suggestion:rate (level2 only)',
+    expect: { anonymous: 401, level1: 403, otherLevel1: 403, level2: 303, admin: 403 },
+    send: (ctx, role) => post(ctx.as[role], `/feedback/${ctx.suggestionId}`, { rating: 'up' }),
+    after: async (ctx) => {
+      const { rows } = await ctx.t.db.query<{ principal_id: string }>(
+        'SELECT principal_id FROM feedback',
+      );
+      expect(rows.map((r) => r.principal_id)).toEqual([ctx.users.level2.id]);
+    },
+  },
 };
 
 describeWithDb('1.8 every role against every route (real app, real database)', () => {
@@ -269,7 +283,18 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
       String(other.headers.location),
     )?.[1];
     expect(otherCaseId).toBeDefined();
-    ctx = { t, as, users, attachment: rows[0]!, otherCaseId: otherCaseId! };
+    const suggestion = await t.db.query<{ id: string }>(
+      `INSERT INTO suggestions (case_id, body) VALUES ($1, 'Check the cable') RETURNING id`,
+      [rows[0]!.caseId],
+    );
+    ctx = {
+      t,
+      as,
+      users,
+      attachment: rows[0]!,
+      otherCaseId: otherCaseId!,
+      suggestionId: suggestion.rows[0]!.id,
+    };
   }, 60_000);
 
   afterAll(async () => {
