@@ -2,7 +2,7 @@
 import { CASE_STATUSES, type CaseDetail } from '../queries.js';
 import { escapeHtml } from './case-form.js';
 import {
-  excerpt,
+  caseTitle,
   formatDate,
   READ_ONLY_NOTE,
   renderShell,
@@ -38,7 +38,7 @@ export interface CaseDetailView {
 const SUGGESTION_CSS = '\n  <link rel="stylesheet" href="/suggestions/assets/suggestions.css">';
 
 function section(title: string, text: string): string {
-  return `<section class="detail-block">
+  return `<section class="card detail-block">
       <h2>${escapeHtml(title)}</h2>
       <p class="prose">${escapeHtml(text)}</p>
     </section>`;
@@ -53,7 +53,7 @@ function statusForm(view: CaseDetailView): string {
       `<option value="${s}"${s === current ? ' selected' : ''}>${escapeHtml(STATUS_LABELS[s])}</option>`,
   ).join('');
   const error = view.error
-    ? `<p class="error" id="status-error" role="alert">${escapeHtml(view.error)}</p>`
+    ? `<p class="alert alert-error" id="status-error" role="alert">${escapeHtml(view.error)}</p>`
     : '';
   const describedBy = `resolution-hint${view.error ? ' status-error' : ''}`;
   const assign =
@@ -63,10 +63,10 @@ function statusForm(view: CaseDetailView): string {
           <input type="checkbox" id="assign_to_me" name="assign_to_me" value="1">
           <label for="assign_to_me">Assign this case to me</label>
         </div>`;
-  return `<section class="detail-block" aria-labelledby="status-title">
+  return `<section class="card detail-block" aria-labelledby="status-title">
       <h2 id="status-title">Change status</h2>
       ${error}
-      <form method="post" action="/cases/${escapeHtml(detail.id)}/status" class="status-form" novalidate>
+      <form method="post" action="/cases/${escapeHtml(detail.id)}/status" class="status-form form-stack" novalidate>
         <input type="hidden" name="_csrf" value="${escapeHtml(view.csrfToken)}">
         <div class="field">
           <label for="status">Status</label>
@@ -78,7 +78,7 @@ function statusForm(view: CaseDetailView): string {
           <textarea id="resolution" name="resolution" rows="4" aria-describedby="${describedBy}"${view.error ? ' aria-invalid="true"' : ''}>${escapeHtml(resolution)}</textarea>
         </div>
         ${assign}
-        <button type="submit" class="primary">Save</button>
+        <div><button type="submit" class="primary">Save</button></div>
       </form>
     </section>`;
 }
@@ -96,7 +96,7 @@ export function renderCaseDetail(view: CaseDetailView): string {
       : detail.attachments
           .map((a) => {
             const src = `/cases/${id}/attachments/${escapeHtml(a.id)}`;
-            return `<a href="${src}"><img class="screenshot" src="${src}" alt="Screenshot attached to this case (${escapeHtml(a.originalName)})"></a>`;
+            return `<a class="screenshot-link" href="${src}"><img class="screenshot" src="${src}" alt="Screenshot attached to this case (${escapeHtml(a.originalName)})"></a>`;
           })
           .join('\n      ');
 
@@ -111,27 +111,35 @@ export function renderCaseDetail(view: CaseDetailView): string {
 
   const another =
     view.logged && view.canCreate
-      ? '<p><a class="button" href="/cases/new">Log another case</a></p>'
+      ? '<p><a class="button secondary" href="/cases/new">Log another case</a></p>'
       : '';
   const readOnly = view.canUpdateStatus
     ? ''
     : `<p class="hint read-only-note">${READ_ONLY_NOTE}</p>`;
 
-  const body = `<h1>${escapeHtml(excerpt(detail.problem))}</h1>
+  // The heading is a short title; the whole problem text is the first section, so nothing is
+  // cut off. The status badge sits under the heading, labelled for screen readers.
+  const body = `<div class="case-title">
+      <h1>${escapeHtml(caseTitle(detail.problem))}</h1>
+      <p class="case-status"><span class="visually-hidden">Status: </span>${statusBadge(detail.status)}</p>
+    </div>
+    <div class="stack">
     ${notice}
     ${another}
     ${readOnly}
-    <dl class="meta">
-      <dt>Reference</dt><dd>${escapeHtml(detail.id.slice(0, 8))}</dd>
-      <dt>Status</dt><dd>${statusBadge(detail.status)}</dd>
-      <dt>Logged by</dt><dd>${escapeHtml(detail.createdByName)}</dd>
-      <dt>Logged</dt><dd>${formatDate(detail.createdAt)}</dd>
-      <dt>Assigned to</dt><dd>${detail.assignedToName ? escapeHtml(detail.assignedToName) : 'Nobody yet'}</dd>
-      <dt>Last updated</dt><dd>${formatDate(detail.updatedAt)}</dd>
-      ${resolvedAt}
-    </dl>
-    ${section('What is the problem?', detail.problem)}
-    <section class="detail-block">
+    ${section('Problem', detail.problem)}
+    <section class="card detail-block" aria-labelledby="details-title">
+      <h2 id="details-title">Details</h2>
+      <dl class="meta">
+        <dt>Reference</dt><dd>${escapeHtml(detail.id.slice(0, 8))}</dd>
+        <dt>Logged by</dt><dd>${escapeHtml(detail.createdByName)}</dd>
+        <dt>Logged</dt><dd>${formatDate(detail.createdAt)}</dd>
+        <dt>Assigned to</dt><dd>${detail.assignedToName ? escapeHtml(detail.assignedToName) : '<span class="text-muted">Nobody yet</span>'}</dd>
+        <dt>Last updated</dt><dd>${formatDate(detail.updatedAt)}</dd>
+        ${resolvedAt}
+      </dl>
+    </section>
+    <section class="card detail-block">
       <h2>Screenshot</h2>
       ${screenshots}
     </section>
@@ -139,9 +147,10 @@ export function renderCaseDetail(view: CaseDetailView): string {
     ${section('What has been tried?', detail.whatWasTried)}
     ${resolution}
     ${view.suggestionPanel ?? ''}
-    ${view.canUpdateStatus ? statusForm(view) : ''}`;
+    ${view.canUpdateStatus ? statusForm(view) : ''}
+    </div>`;
   return renderShell(
-    excerpt(detail.problem, 40),
+    caseTitle(detail.problem, 50),
     body,
     {
       csrfToken: view.csrfToken,

@@ -5,14 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { formatDate, statusBadge } from '../../src/modules/cases/views/case-list.js';
 
 const css = readFileSync(join(process.cwd(), 'src/public/css/case-list.css'), 'utf8');
-const rule = (selector: string) => {
+// The status badge itself comes from the brand foundation (docs/BRAND.md).
+const components = readFileSync(join(process.cwd(), 'src/public/css/components.css'), 'utf8');
+const rule = (selector: string, source = css) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|\\n)\\s*${escaped} \\{([^}]*)\\}`).exec(css)?.[2] ?? '';
+  return new RegExp(`(^|\\n)\\s*${escaped} \\{([^}]*)\\}`).exec(source)?.[2] ?? '';
 };
 
 describe('status pills', () => {
   it('keep their label on one line', () => {
-    expect(rule('.status')).toMatch(/white-space: nowrap/);
+    expect(rule('.status', components)).toMatch(/white-space: nowrap/);
+    // The page stylesheet does not override the brand badge with its own outlined pill.
+    expect(css).not.toMatch(/\.status(?:-new|-in_progress|-resolved)?\s*[,{]/);
   });
 
   it('carry the label as text, so colour is not the only signal', () => {

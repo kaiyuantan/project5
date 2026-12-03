@@ -94,7 +94,10 @@ function expectNoInjectedMarkup(page: string, html: string): void {
     if (/^<img\b/i.test(tag))
       expect([page, tag]).toEqual([
         page,
-        expect.stringMatching(/^<img class="screenshot" src="\/cases\//),
+        // A screenshot, or the fixed logo in the page header (src/views/brand.ts).
+        expect.stringMatching(
+          /^(?:<img class="screenshot" src="\/cases\/|<img src="\/static\/brand\/logo\.svg" alt="Triago" width="136" height="34">$)/,
+        ),
       ]);
   }
 }

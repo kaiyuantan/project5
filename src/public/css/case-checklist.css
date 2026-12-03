@@ -1,7 +1,7 @@
 /*
  * Case form checklist: per-item status text and the "Flagged when you submitted" marker.
  * Loaded after cases.css. Every state is spelled out in text; the marks and colours only
- * repeat it. Colours are 4.5:1 or better on white.
+ * repeat it. Colours are tokens (docs/BRAND.md), each 4.5:1 or better in light and dark.
  */
 .checklist li {
   align-items: flex-start;
@@ -14,10 +14,18 @@
   min-width: 0;
 }
 
+.checklist .item-label {
+  color: var(--fg);
+}
+
+.checklist li.done .item-label {
+  color: var(--ok);
+}
+
 .checklist .item-status {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 400;
-  color: #3d4757;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
@@ -31,14 +39,13 @@
   align-items: center;
   justify-content: center;
   margin-top: 0.125rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1;
 }
 
 .checklist li.done .mark {
-  box-shadow: none;
-  color: #fff;
+  color: var(--card);
 }
 
 .checklist li.done .mark::after {
@@ -49,14 +56,14 @@
 .checklist li.state-few-words .mark,
 .checklist li.state-filler .mark {
   border-style: dashed;
-  border-color: #7a4700;
+  border-color: var(--warn);
 }
 
 .checklist li.flagged:not(.done) .mark {
   border-style: solid;
   border-color: var(--err);
   background: var(--err);
-  color: #fff;
+  color: var(--card);
 }
 
 .checklist li.flagged:not(.done) .mark::after {
@@ -67,18 +74,18 @@
   align-self: flex-start;
   margin: 0.125rem 0;
   padding: 0 0.375rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: var(--err);
-  background: #fcebe9;
+  background: var(--err-bg);
   border: 1px solid var(--err);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
 }
 
 .checklist li.flagged.done .item-flag {
-  color: #3d4757;
+  color: var(--muted);
   background: transparent;
-  border-color: #3d4757;
+  border-color: var(--muted);
 }
 
 @media (forced-colors: active) {

@@ -345,9 +345,16 @@ describe('26.6 the list, the case title and the "Case logged" notice', () => {
     expect(html).toContain('&lt;b&gt;Eve&lt;/b&gt;');
   });
 
-  it('the detail page title is the problem text', async () => {
+  it('the detail page heading is a short title; the full problem text is in its own section', async () => {
     const { html } = await page(`/cases/${ID}`, 'level1');
-    expect(html).toContain(`<h1>${TITLE}</h1>`);
+    // Cut at a word boundary within 70 characters, with no "..." in the heading.
+    expect(html).toContain(
+      '<h1>Printer on floor two shows offline for the whole team and nobody can</h1>',
+    );
+    expect(html).not.toMatch(/<h1>[^<]*\.\.\.<\/h1>/);
+    expect(html).toMatch(
+      /<h2>Problem<\/h2>\s*<p class="prose">Printer on floor two[^<]*last week<\/p>/,
+    );
     expect(html).toContain(`<dt>Reference</dt><dd>${ID.slice(0, 8)}</dd>`);
   });
 
@@ -382,15 +389,26 @@ describe('26.6 the list, the case title and the "Case logged" notice', () => {
 });
 
 describe('26.7 touch targets of at least 44px', () => {
-  it('filter chips, links, buttons and inputs have a 2.75rem minimum in both style sheets', () => {
+  it('filter chips, links, buttons and inputs have a 44px minimum', () => {
+    // The brand foundation sizes the shared controls (--touch is 2.75rem, 44px).
+    const base = css('base.css');
+    expect(base).toMatch(/--touch: 2\.75rem/);
+    const components = css('components.css');
+    expect(components).toMatch(
+      /\.site-nav a,\s*\.site-nav button \{[^}]*min-height: var\(--touch\)/,
+    );
+    expect(components).toMatch(/\.filters a \{[^}]*min-height: var\(--touch\)/);
+    expect(components).toMatch(
+      /\.button,[\s\S]*?button\.secondary,[^{]*\{[^}]*min-height: var\(--touch\)/,
+    );
+    expect(components).toMatch(
+      /\.field select,\s*\.field textarea \{[^}]*min-height: var\(--touch\)/,
+    );
+    // The page stylesheets size what the foundation does not.
     const list = css('case-list.css');
-    expect(list).toMatch(/\.filters a,[\s\S]*?min-height: 2\.75rem/);
-    expect(list).toMatch(/\.case-table td a,[\s\S]*?min-height: 2\.75rem/);
-    expect(list).toMatch(/button\.secondary \{[^}]*min-height: 2\.75rem/);
-    expect(list).toMatch(/select \{[^}]*min-height: 2\.75rem/);
+    expect(list).toMatch(/\.case-table td a,\s*\.screenshot-link \{[^}]*min-height: 2\.75rem/);
+    expect(list).toMatch(/\.field\.check label \{[^}]*min-height: 2\.75rem/);
     const form = css('cases.css');
-    expect(form).toMatch(/\.case-page a \{[^}]*min-height: 2\.75rem/);
-    expect(form).toMatch(/\.site-header button,[\s\S]*?min-height: 2\.75rem/);
     expect(form).toMatch(/input\[type='file'\] \{[^}]*min-height: 2\.75rem/);
   });
 });
