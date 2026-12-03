@@ -2,6 +2,7 @@ import { METHODS } from 'node:http';
 import { Router, type Request, type RequestHandler, type RouterOptions } from 'express';
 import { logger } from '../config/logger.js';
 import { can, type Principal } from '../permissions/index.js';
+import { getPolicy } from '../permissions/catalog.js';
 import { PERMISSION_KEY_PATTERN } from '../permissions/policy.js';
 import { HttpError } from './errors.js';
 
@@ -39,6 +40,24 @@ function isTagged(value: unknown, mark: symbol): boolean {
   );
 }
 
+/** Every permission name a route has asked for, so startup can catch typos. */
+const requested = new Set<string>();
+
+/**
+ * Call once at startup, after the modules are mounted: builds the policy (a malformed
+ * permissions.ts stops the app from booting) and throws if any route names a permission
+ * that no module declares (a typo that would otherwise be a silent 403 for everyone).
+ */
+export async function verifyPermissionsAtStartup(
+  getDeclared: () => Promise<ReadonlySet<string>> = async () => (await getPolicy()).declared,
+): Promise<void> {
+  const declared = await getDeclared();
+  const unknown = [...requested].filter((p) => !declared.has(p)).sort();
+  if (unknown.length > 0) {
+    throw new Error(`Routes name permissions no module declares: ${unknown.join(', ')}`);
+  }
+}
+
 function gate(anyOf: readonly string[]): RequestHandler {
   if (anyOf.length === 0) throw new TypeError('Name at least one permission');
   for (const permission of anyOf) {
@@ -46,6 +65,7 @@ function gate(anyOf: readonly string[]): RequestHandler {
       throw new TypeError(`Invalid permission name: ${JSON.stringify(permission)}`);
     }
   }
+  for (const permission of anyOf) requested.add(permission);
 
   const handler: RequestHandler = (req, _res, next) => {
     const principal = req.principal;
