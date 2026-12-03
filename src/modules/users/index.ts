@@ -3,6 +3,7 @@ import type { Request, RequestHandler, Router } from 'express';
 import { getAuth, type Auth } from '../../auth/index.js';
 import { allowAnonymous, secureRouter } from '../../middleware/authz.js';
 import { loginRateLimit } from '../../middleware/rate-limit.js';
+import { can } from '../../permissions/index.js';
 import { renderLogin } from './views/login.js';
 
 const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
@@ -22,9 +23,12 @@ export function createUsersRouter(
 ): Router {
   const router = secureRouter();
   router.get('/', allowAnonymous(), (req, res) => {
-    res.redirect(req.principal ? '/cases/new' : '/login');
+    // Where to land depends on what the person may do, never on a role name.
+    if (!req.principal) res.redirect('/login');
+    else res.redirect(can(req.principal, 'case:create') ? '/cases/new' : '/cases');
   });
   router.get('/login', allowAnonymous(), (_req, res) => {
+    res.set('Cache-Control', 'no-store'); // the page carries a CSRF token
     res.type('html').send(renderLogin(String(res.locals.csrfToken ?? '')));
   });
   for (const file of ['login.client.js', 'login.css']) {

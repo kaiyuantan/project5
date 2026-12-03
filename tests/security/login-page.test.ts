@@ -22,6 +22,7 @@ describe('login page', () => {
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i);
     expect(html).not.toMatch(/\son\w+=|style=/i);
     expect(res.headers.get('set-cookie')).toMatch(/triago_pre/);
+    expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
   it('serves its script and stylesheet to anonymous visitors', async () => {

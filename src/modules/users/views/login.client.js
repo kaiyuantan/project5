@@ -16,7 +16,7 @@ form.addEventListener('submit', async (event) => {
       body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
     });
     if (res.ok) {
-      window.location.assign('/cases/new');
+      window.location.assign('/'); // the server picks the landing page
       return;
     }
     const body = await res.json().catch(() => ({}));
