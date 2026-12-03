@@ -8,3 +8,4 @@ ui-fixes-a	A	src/middleware/csrf.ts	2026-12-03T06:25:52Z
 ui-fixes-a	A	src/middleware/errors.ts	2026-12-03T06:25:52Z
 ui-fixes-a	A	src/app.ts	2026-12-03T06:25:52Z
 ui-fixes-a	A	tests/ui-fixes-a.test.ts	2026-12-03T06:25:52Z
+2.6	A	tests/permissions/2.6-*.test.ts	2026-12-03T06:28:11Z
