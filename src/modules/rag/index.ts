@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../middleware/errors.js';
 import { requirePermission, secureRouter } from '../../middleware/authz.js';
 import { getMyRating, panelRatingFor, type CurrentRating } from '../feedback/ratings.js';
+import { getHelpfulness, helpfulnessFor, type Helpfulness } from '../reports/helpfulness.js';
 import { getLatestSuggestion, suggestForCase } from './generate.js';
 import { renderSuggestionPanel } from './views/suggestion-panel.js';
 import type { PanelSuggestion } from './views/suggestion-types.js';
@@ -20,6 +21,8 @@ export interface SuggestionService {
   generate(caseId: string): Promise<PanelSuggestion>;
   /** The viewer's current rating (5.1). Optional: without it the thumbs show no current rating. */
   getMyRating?(suggestionId: string, principalId: string): Promise<CurrentRating | null>;
+  /** The overall helpfulness figure (5.2). Optional: without it the panel shows no figure. */
+  getHelpfulness?(): Promise<Helpfulness>;
 }
 
 // generate.ts (4.4) opens no database connection and reads no API key when imported: the pool
@@ -28,6 +31,7 @@ const defaultService: SuggestionService = {
   getLatest: (caseId) => getLatestSuggestion(caseId),
   generate: (caseId) => suggestForCase(caseId),
   getMyRating: (suggestionId, principalId) => getMyRating(suggestionId, principalId),
+  getHelpfulness: () => getHelpfulness(),
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -57,7 +61,11 @@ export function createRagRouter(service: SuggestionService = defaultService) {
 
   router.get('/:caseId', gate, async (req, res) => {
     const caseId = caseIdOf(req.params.caseId);
-    const latest = await service.getLatest(caseId);
+    const getFigure = service.getHelpfulness?.bind(service);
+    const [latest, helpfulness] = await Promise.all([
+      service.getLatest(caseId),
+      getFigure ? helpfulnessFor(req.principal, getFigure) : undefined,
+    ]);
     // Thumbs up/down only for people who may rate (suggestion:rate: Level 2, not admin).
     const rating = latest
       ? await panelRatingFor(req.principal, latest.id, (s, p) =>
@@ -69,6 +77,7 @@ export function createRagRouter(service: SuggestionService = defaultService) {
         csrfToken: String(res.locals.csrfToken ?? ''),
         caseId,
         rating,
+        helpfulness,
       }),
     );
   });
