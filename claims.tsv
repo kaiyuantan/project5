@@ -2,3 +2,5 @@
 demo-fix	A	docs/DEMO.md	2026-12-03T08:19:48Z
 demo-fix	A	src/modules/rag/redact.ts	2026-12-03T08:19:48Z
 demo-fix	A	tests/permissions/4.6-redact.test.ts	2026-12-03T08:19:48Z
+dash-brand	A	src/modules/reports	2026-12-03T08:19:58Z
+dash-brand	A	tests/reports	2026-12-03T08:19:58Z
