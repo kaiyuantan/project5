@@ -82,7 +82,8 @@ describeWithDb('1.8 CSRF on the real app', () => {
       form: VALID_CASE,
       headers: { 'x-csrf-token': await author.csrfToken() },
     });
-    caseId = /^\/cases\/([0-9a-f-]{36})$/.exec(String(created.headers.location))?.[1] ?? '';
+    caseId =
+      /^\/cases\/([0-9a-f-]{36})(?:\?logged=1)?$/.exec(String(created.headers.location))?.[1] ?? '';
     expect(caseId).not.toBe('');
   }, 60_000);
   afterAll(async () => {

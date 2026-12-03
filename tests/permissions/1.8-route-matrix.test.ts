@@ -239,7 +239,9 @@ describeWithDb('1.8 every role against every route (real app, real database)', (
 
     const other = await post(as.otherLevel1, '/cases', VALID_CASE);
     expect(other.status).toBe(303);
-    const otherCaseId = /^\/cases\/([0-9a-f-]{36})$/.exec(String(other.headers.location))?.[1];
+    const otherCaseId = /^\/cases\/([0-9a-f-]{36})(?:\?logged=1)?$/.exec(
+      String(other.headers.location),
+    )?.[1];
     expect(otherCaseId).toBeDefined();
     ctx = { t, as, users, attachment: rows[0]!, otherCaseId: otherCaseId! };
   }, 60_000);
