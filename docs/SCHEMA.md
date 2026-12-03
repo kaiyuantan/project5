@@ -20,6 +20,7 @@ This is the single source of truth for table names, columns and permission names
 | 2.1 | B | cases, attachments, screening_results | 1.1 (they reference principals) |
 | 4.2 | B | documents, suggestions | 2.1 |
 | 5.1 | A | feedback | 4.2 |
+| 8.1 | B | self_help_attempts (**needs Person A's approval**) | 2.1 |
 
 ## 1.1 identity (A)
 A user is a *principal*. `type` is `user` now and `service` later (a reporting dashboard account), so keep that structure.
@@ -163,6 +164,31 @@ CREATE TABLE feedback (
 );
 ```
 
+## 8.1 self-help (B): Added by 8.1: needs approval from Person A
+**Not yet approved.** The status line at the top describes the original schema; this section and the `selfhelp:use` row below are new and must be approved by Person A before this pull request merges.
+
+Level 1 can ask for suggested steps (from similar past cases) before submitting a case, then say whether they worked. One row per request. `problem`, `recent_events` and `what_was_tried` store **the user's own draft text** (it may contain personal data, so it is treated like case text and never shown to anyone else). `steps` is exactly what was shown. `cited_document_ids` is kept for analytics and is never sent to Level 1. `outcome` is `NULL` until the person answers; `answered_at` is set with it. `case_id` is set if they later submit a case.
+```sql
+CREATE TABLE self_help_attempts (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_by         uuid NOT NULL REFERENCES principals (id),
+  problem            text NOT NULL,
+  recent_events      text NOT NULL,
+  what_was_tried     text NOT NULL,
+  steps              text NOT NULL,                    -- the plain-text steps shown to the person
+  cited_document_ids uuid[] NOT NULL DEFAULT '{}',     -- analytics only, never shown to Level 1
+  no_good_match      boolean NOT NULL DEFAULT false,
+  model              text,
+  outcome            text CHECK (outcome IN ('worked', 'did_not_work')),  -- NULL until answered
+  case_id            uuid REFERENCES cases (id),       -- set if they later submit a case
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  answered_at        timestamptz,
+  CONSTRAINT outcome_pairs_answered_at CHECK ((outcome IS NULL) = (answered_at IS NULL))
+);
+CREATE INDEX self_help_attempts_created_by_idx ON self_help_attempts (created_by, created_at);
+CREATE INDEX self_help_attempts_outcome_idx ON self_help_attempts (outcome);
+```
+
 ## Roles and permissions
 Code checks **permissions**, never role names: `can(principal, "case:read:all")`. Deny by default; every route names the permission it needs. Permissions are defined in code, one file per module (`src/modules/<module>/permissions.ts`), and the role-to-permission map is built from them. They are not database tables.
 
@@ -178,6 +204,7 @@ Code checks **permissions**, never role names: `can(principal, "case:read:all")`
 | `suggestion:rate` | Rate a suggestion (thumbs up or down) | | yes | |
 | `user:manage` | Reserved for later (no admin pages in this build) | | | yes |
 | `report:read` | Read aggregate reports (counts only, never case text) | | | yes |
+| `selfhelp:use` | Ask for self-help steps and say whether they worked (steps only, never other people's case data). Added by 8.1: needs approval from Person A | yes | | |
 
 Rules that follow from this:
 - **level1 never sees other people's cases**, screenshots, search results or suggestions. A screenshot is readable only if its parent case is.

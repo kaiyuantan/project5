@@ -1,0 +1,75 @@
+/* Self-help section on the Level 1 case form. Mobile first. Uses the tokens from base.css. */
+.selfhelp {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line, #d3dad7);
+  border-radius: 0.5rem;
+  background: var(--card, #fff);
+  color: var(--fg, #14201f);
+}
+.selfhelp[hidden],
+.selfhelp-feedback[hidden] {
+  display: none;
+}
+.selfhelp h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-lg, 1.125rem);
+}
+.selfhelp .hint {
+  margin: 0 0 0.75rem;
+  color: var(--muted, #475756);
+  font-size: var(--text-sm, 0.875rem);
+}
+.selfhelp-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent, #0b6b6f);
+  border-radius: 0.375rem;
+  background: var(--accent, #0b6b6f);
+  color: var(--on-accent, #fff);
+  font: inherit;
+  font-size: var(--text-md, 1rem);
+  cursor: pointer;
+}
+.selfhelp-button:hover:not(:disabled) {
+  background: var(--accent-hover, #08585b);
+}
+.selfhelp-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.selfhelp-button:focus-visible,
+.selfhelp-result:focus-visible {
+  outline: 3px solid var(--focus, #0b6b6f);
+  outline-offset: 2px;
+}
+.selfhelp-result {
+  margin: 0.75rem 0 0;
+}
+.selfhelp-result:empty {
+  margin: 0;
+}
+.selfhelp-steps,
+.selfhelp-questions {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+.selfhelp-steps li,
+.selfhelp-questions li {
+  margin-bottom: 0.5rem;
+}
+.selfhelp-feedback {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line, #d3dad7);
+}
+.selfhelp-feedback p {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.selfhelp-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -44,6 +44,14 @@ const STATE_CHANGING: Record<string, { as: SeedRole; body: () => RequestOptions;
     },
     // Generates a suggestion for the case (level2); passes CSRF, then redirects to the case page.
     'POST /suggestions/:caseId': { as: 'level2', body: () => ({ form: {} }), passes: 303 },
+    // Level 1 self-help (8.1): JSON calls. A real attempt (made by someone else) is a 404 for this
+    // user, which still proves the request got past CSRF and the permission gate.
+    'POST /self-help': { as: 'level1', body: () => ({ json: VALID_CASE }), passes: 200 },
+    'POST /self-help/:attemptId/outcome': {
+      as: 'level1',
+      body: () => ({ json: { outcome: 'worked' } }),
+      passes: 404,
+    },
     // Rates a stored suggestion (5.1, level2 only), then redirects to the case page.
     'POST /feedback/:suggestionId': {
       as: 'level2',
@@ -61,6 +69,7 @@ describeWithDb('1.8 CSRF on the real app', () => {
   const fresh = () => t.client(`127.0.9.${++ip}`);
   let caseId = '';
   let suggestionId = '';
+  let attemptId = '';
   // A new user each time: the per-account login limit counts successful logins too.
   const signedIn = async (role: SeedRole = 'level1') => fresh().signIn(await t.addUser(role));
   const signedInFor = (key: string) => signedIn(STATE_CHANGING[key]!.as);
@@ -71,7 +80,10 @@ describeWithDb('1.8 CSRF on the real app', () => {
     Number((await t.db.query<{ n: string }>('SELECT count(*) AS n FROM cases')).rows[0]!.n);
   const send = (c: Client, key: string, extra: RequestOptions = {}): Promise<Reply> => {
     const [method, pattern] = routeOf(key);
-    const path = pattern.replace(':caseId', caseId).replace(':suggestionId', suggestionId);
+    const path = pattern
+      .replace(':caseId', caseId)
+      .replace(':suggestionId', suggestionId)
+      .replace(':attemptId', attemptId);
     const base = STATE_CHANGING[key]!.body();
     return c.request(method, path, {
       ...base,
@@ -94,6 +106,13 @@ describeWithDb('1.8 CSRF on the real app', () => {
     caseId =
       /^\/cases\/([0-9a-f-]{36})(?:\?logged=1)?$/.exec(String(created.headers.location))?.[1] ?? '';
     expect(caseId).not.toBe('');
+    attemptId = (
+      await t.db.query<{ id: string }>(
+        `INSERT INTO self_help_attempts (created_by, problem, recent_events, what_was_tried, steps)
+         SELECT created_by, 'p', 'e', 't', 's' FROM cases WHERE id = $1 RETURNING id`,
+        [caseId],
+      )
+    ).rows[0]!.id;
     suggestionId = (
       await t.db.query<{ id: string }>(
         `INSERT INTO suggestions (case_id, body) VALUES ($1, 'Check the cable') RETURNING id`,
