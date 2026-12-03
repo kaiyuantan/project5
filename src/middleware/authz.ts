@@ -72,7 +72,7 @@ function gate(anyOf: readonly string[]): RequestHandler {
     if (!principal) {
       // A browser asking for a page goes to the sign-in page; API callers get the 401.
       if (req.method === 'GET' && req.accepts(['json', 'html']) === 'html') {
-        res.redirect('/login');
+        res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
         return;
       }
       next(new HttpError(401, 'Sign in to continue'));

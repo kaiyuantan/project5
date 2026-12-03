@@ -28,7 +28,7 @@ describe('signed-out requests to a gated route', () => {
       redirect: 'manual',
     });
     expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('/login');
+    expect(res.headers.get('location')).toBe('/login?next=%2Fpage');
   });
 
   it('still give API callers a JSON 401', async () => {
