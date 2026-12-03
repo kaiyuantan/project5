@@ -56,7 +56,7 @@
 - [x] 2.3 Upload handling: allowed types only, real type check, size cap, random names, stored outside the web root, served only through an authorised route
 - [x] 2.4 Server-side validation and the rule-based screening check ("Please provide more information")
 - [x] 2.5 Level 1: list and view own cases. Level 2: list all cases, detail page, status change, case count
-- [ ] 2.6 (A) Tests: Level 1 cannot open another person's case or its screenshot; script in case text is escaped
+- [x] 2.6 (A) Tests: Level 1 cannot open another person's case or its screenshot; script in case text is escaped
 
 ## Phase 3: AI screening (B)
 - [x] 3.1 One LLM interface with a rule-based fallback; key only on the server
