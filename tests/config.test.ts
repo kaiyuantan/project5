@@ -13,6 +13,13 @@ describe('loadConfig', () => {
     expect(c.LLM_API_KEY).toBeUndefined();
   });
 
+  it('accepts LOG_LEVEL in any case and rejects unknown levels', () => {
+    expect(loadConfig({ ...valid, LOG_LEVEL: 'INFO' }).LOG_LEVEL).toBe('info');
+    expect(loadConfig({ ...valid, LOG_LEVEL: ' Warn ' }).LOG_LEVEL).toBe('warn');
+    expect(loadConfig({ ...valid, LOG_LEVEL: '' }).LOG_LEVEL).toBe('info');
+    expect(() => loadConfig({ ...valid, LOG_LEVEL: 'loud' })).toThrowError(/LOG_LEVEL/);
+  });
+
   it('rejects a short session secret without revealing it', () => {
     const bad = { ...valid, SESSION_SECRET: 'short-secret' };
     expect(() => loadConfig(bad)).toThrowError(/SESSION_SECRET/);
