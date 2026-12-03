@@ -41,3 +41,10 @@ and check [`scripts/bot-quota.sh`](scripts/bot-quota.sh) before filing.
   filing and opening PRs until it is closed.
 - Bot PRs are never merged by the agents. Review and merge them yourself.
 - `scripts/bot-quota.sh <agent-name>` needs an authenticated `gh` CLI.
+
+## Triago
+
+**Team:** Level 2 Technical Team  
+**Category:** Work
+
+Triago is a case intake tool that gets cases to the Level 2 technical team with the details already in hand. Level 1 logs the problem, a screenshot, what happened recently and what was tried, and is stopped if the detail is too thin. Level 2 can then triage the case without going back to the user. That cuts the back and forth, which can stretch to a week. It also logs cases for the first time, so the team can show management the manpower they need.
