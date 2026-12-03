@@ -61,6 +61,36 @@ npm run migrate          # creates the database tables
 npm run dev              # http://localhost:3000/health
 ```
 
+### No Docker? Install Postgres directly (Windows)
+
+Skip `npm run db:up` and use a native Postgres 16 instead. Run these in an admin PowerShell. The password `postgres` matches the default `DATABASE_URL` in `.env.example`.
+
+```powershell
+winget install PostgreSQL.PostgreSQL.16 --silent --override "--mode unattended --superpassword postgres --serverport 5432"
+```
+
+```powershell
+$env:PGPASSWORD = "postgres"; & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres triago
+```
+
+Check it works (should print `1`):
+
+```powershell
+$env:PGPASSWORD = "postgres"; & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -d triago -tAc "select 1"
+```
+
+If `winget` is missing, install PostgreSQL 16 from postgresql.org with password `postgres` and port `5432`. The database tests need a throwaway database: create a second one (`createdb ... triago_test`) and set `TEST_DATABASE_URL` to it.
+
+### Your `.env`
+
+`.env` is gitignored, so every person makes their own. Start from `.env.example` and set at least:
+
+- `SESSION_SECRET`: 32 or more random characters. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+- `DATABASE_URL`: the default works if you used the steps above.
+- The seed users' emails and passwords (12 or more characters), once the seed script (task 1.2) is merged. Never commit real passwords.
+
+Then run `npm run migrate` and `npm run dev`, and open <http://localhost:3000/health>.
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | Run the app and restart on changes |
