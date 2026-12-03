@@ -71,7 +71,7 @@
 
 ## Phase 5: Ratings (A)
 - [x] 5.1 Table: feedback (copy the SQL from `docs/SCHEMA.md`); thumbs up/down with an optional reason; one rating per person per suggestion
-- [ ] 5.2 Helpfulness percentage shown on the Level 2 page
+- [x] 5.2 Helpfulness percentage shown on the Level 2 page
 
 ## Phase 7: Finish (A, then Both)
 - [ ] 7.1 Quick security pass: headers, rate limits, upload checks, permission tests all passing; `npm audit` clean or explained
