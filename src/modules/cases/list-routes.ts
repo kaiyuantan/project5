@@ -1,0 +1,132 @@
+/**
+ * Task 2.5: list, detail and status change. Composed with the create/upload routes in index.ts.
+ *
+ *   GET  /                own cases (case:read:own) or every case (case:read:all)
+ *   GET  /:caseId         one case; someone else's case is the same 404 as a missing one
+ *   POST /:caseId/status  Level 2 only (case:update:status), CSRF-protected by the app
+ */
+import { fileURLToPath } from 'node:url';
+import type { Request } from 'express';
+import { HttpError } from '../../middleware/errors.js';
+import {
+  principalOf,
+  requireAnyPermission,
+  requirePermission,
+  secureRouter,
+} from '../../middleware/authz.js';
+import { can, type Principal } from '../../permissions/index.js';
+import { mayReadCase } from './attachments.js';
+import { caseQueries, isCaseStatus, type CaseDetail, type CaseQueries } from './queries.js';
+import { renderCaseDetail, type CaseDetailView } from './views/case-detail.js';
+import { renderCaseList } from './views/case-list.js';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_RESOLUTION_CHARS = 5000;
+const CSS_DIR = fileURLToPath(new URL('../../public/css/', import.meta.url));
+
+export function createListRouter(queries: CaseQueries = caseQueries) {
+  const router = secureRouter();
+  const canRead = requireAnyPermission('case:read:own', 'case:read:all');
+
+  router.get('/assets/case-list.css', canRead, (_req, res, next) => {
+    res.sendFile('case-list.css', { root: CSS_DIR }, (err) => err && next(err));
+  });
+
+  router.get('/', canRead, async (req, res) => {
+    const principal = principalOf(req);
+    const all = can(principal, 'case:read:all');
+    const status = isCaseStatus(req.query.status) ? req.query.status : undefined;
+    // Level 1 is limited to their own cases in the query itself, not only in the view.
+    const list = await queries.list({
+      ...(all ? {} : { createdBy: principal.id }),
+      ...(status ? { status } : {}),
+    });
+    res.type('html').send(
+      renderCaseList({
+        scope: all ? 'all' : 'own',
+        list,
+        filter: status,
+        canCreate: can(principal, 'case:create'),
+      }),
+    );
+  });
+
+  /** Loads a case the caller may read. Missing, malformed and not-yours are all the same 404. */
+  async function loadReadable(req: Request): Promise<{ principal: Principal; detail: CaseDetail }> {
+    const principal = principalOf(req);
+    const caseId = req.params.caseId;
+    if (typeof caseId !== 'string' || !UUID.test(caseId)) throw new HttpError(404, 'Not found');
+    const detail = await queries.get(caseId);
+    if (!detail || !mayReadCase(principal, detail.createdBy)) throw new HttpError(404, 'Not found');
+    return { principal, detail };
+  }
+
+  function detailView(
+    detail: CaseDetail,
+    principal: Principal,
+    csrfToken: unknown,
+    extra: Partial<CaseDetailView> = {},
+  ): CaseDetailView {
+    return {
+      detail,
+      csrfToken: String(csrfToken ?? ''),
+      canUpdateStatus: can(principal, 'case:update:status'),
+      backLabel: can(principal, 'case:read:all') ? 'All cases' : 'My cases',
+      viewerId: principal.id,
+      ...extra,
+    };
+  }
+
+  router.get('/:caseId', canRead, async (req, res) => {
+    const { principal, detail } = await loadReadable(req);
+    const notice = req.query.updated === '1' ? 'Status saved.' : undefined;
+    res
+      .type('html')
+      .send(renderCaseDetail(detailView(detail, principal, res.locals.csrfToken, { notice })));
+  });
+
+  router.post('/:caseId/status', requirePermission('case:update:status'), async (req, res) => {
+    const { principal, detail } = await loadReadable(req);
+    const body: Record<string, unknown> =
+      req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+    const status = body.status;
+    const rawResolution = typeof body.resolution === 'string' ? body.resolution : '';
+    const resolution = rawResolution.trim();
+
+    let error: string | undefined;
+    if (!isCaseStatus(status)) error = 'Choose a status.';
+    else if (status === 'resolved' && resolution === '') {
+      error = 'Please say what fixed it before resolving the case.';
+    } else if (resolution.length > MAX_RESOLUTION_CHARS) {
+      error = `Please keep this under ${MAX_RESOLUTION_CHARS} characters.`;
+    }
+    if (error !== undefined || !isCaseStatus(status)) {
+      res
+        .status(400)
+        .type('html')
+        .send(
+          renderCaseDetail(
+            detailView(detail, principal, res.locals.csrfToken, {
+              error: error ?? 'Choose a status.',
+              draft: {
+                status: typeof status === 'string' ? status : detail.status,
+                resolution: rawResolution,
+              },
+            }),
+          ),
+        );
+      return;
+    }
+
+    const changed = await queries.changeStatus({
+      caseId: detail.id,
+      status,
+      resolution: resolution === '' ? null : resolution,
+      assignTo: body.assign_to_me === '1' ? principal.id : null,
+    });
+    if (!changed) throw new HttpError(404, 'Not found');
+    res.redirect(303, `/cases/${detail.id}?updated=1`);
+  });
+
+  return router;
+}
