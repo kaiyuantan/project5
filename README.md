@@ -87,9 +87,9 @@ If `winget` is missing, install PostgreSQL 16 from postgresql.org with password 
 
 - `SESSION_SECRET`: 32 or more random characters. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 - `DATABASE_URL`: the default works if you used the steps above.
-- The seed users' emails and passwords (12 or more characters), once the seed script (task 1.2) is merged. Never commit real passwords.
+- The seed users: `SEED_LEVEL1_EMAIL` / `SEED_LEVEL1_PASSWORD`, `SEED_LEVEL2_EMAIL` / `SEED_LEVEL2_PASSWORD`, `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. Passwords need 12 or more characters. Never commit real passwords.
 
-Then run `npm run migrate` and `npm run dev`, and open <http://localhost:3000/health>.
+Then run `npm run migrate`, `npm run seed` (safe to repeat; it never changes an existing user) and `npm run dev`, and open <http://localhost:3000/health>.
 
 | Command | What it does |
 |---|---|
