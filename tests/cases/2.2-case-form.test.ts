@@ -57,10 +57,14 @@ beforeAll(async () => {
   app.use(csrfProtection({ secret: 'x'.repeat(40), secureCookie: false }));
   app.use(
     '/cases',
-    createCasesRouter(async (input) => {
-      saved.push(input);
-      return ID;
-    }),
+    createCasesRouter(
+      async (input) => {
+        saved.push(input);
+        return ID;
+      },
+      async () => {},
+      async () => {}, // screening recorder: no database in these tests
+    ),
   );
   app.use(errorHandler);
   server = app.listen(0);
@@ -94,7 +98,11 @@ const post = (body: Record<string, string>, headers: Record<string, string>) =>
     body: new URLSearchParams(body).toString(),
   });
 
-const GOOD = { problem: 'Printer offline', recent_events: 'Moved desks', what_was_tried: 'Reboot' };
+const GOOD = {
+  problem: 'Printer on floor two shows offline for the whole team',
+  recent_events: 'Desks were moved last Friday',
+  what_was_tried: 'Rebooted the printer and the PC',
+};
 
 describe('2.2 permissions', () => {
   it('declares case:create for level1 only, and the module router is a secureRouter', () => {
@@ -224,9 +232,9 @@ describe('2.2 posting a case', () => {
     expect(saved).toEqual([
       {
         createdBy: '00000000-0000-4000-8000-00000000000a',
-        problem: 'Printer offline',
-        recentEvents: 'Moved desks',
-        whatWasTried: 'Reboot',
+        problem: GOOD.problem,
+        recentEvents: GOOD.recent_events,
+        whatWasTried: GOOD.what_was_tried,
       },
     ]);
   });
@@ -239,8 +247,9 @@ describe('2.2 posting a case', () => {
     );
     expect(res.status).toBe(400);
     const html = await res.text();
-    expect(html).toContain('Please fill this in.');
-    expect(html).toContain('Printer offline');
+    expect(html).toContain('Please provide more information');
+    expect(html).toContain('What changed shortly before this started');
+    expect(html).toContain('Printer on floor two');
     expect(saved).toEqual([]);
   });
 

@@ -201,3 +201,11 @@ button.primary {
     width: auto;
   }
 }
+
+.error-summary {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--err);
+  border-radius: 0.375rem;
+  color: var(--err);
+  font-weight: 600;
+}

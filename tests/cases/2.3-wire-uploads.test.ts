@@ -54,6 +54,7 @@ beforeAll(async () => {
       async (caseId, file) => {
         savedShots.push({ caseId, file });
       },
+      async () => {}, // screening recorder: no database in these tests
     ),
   );
   app.use(errorHandler);
@@ -79,9 +80,9 @@ async function csrf() {
 
 function multipart(file: { bytes: Buffer; name: string; type: string } | null) {
   const form = new FormData();
-  form.set('problem', 'Printer offline');
-  form.set('recent_events', 'Moved desks');
-  form.set('what_was_tried', 'Reboot');
+  form.set('problem', 'Printer on floor two shows offline for the whole team');
+  form.set('recent_events', 'Desks were moved last Friday');
+  form.set('what_was_tried', 'Rebooted the printer and the PC');
   if (file) {
     form.set('screenshot', new Blob([new Uint8Array(file.bytes)], { type: file.type }), file.name);
   }
@@ -107,7 +108,7 @@ describe('2.3 wiring: screenshot upload on the case form', () => {
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/cases/new?saved=${ID}`);
     expect(savedCases).toHaveLength(1);
-    expect(savedCases[0]?.problem).toBe('Printer offline');
+    expect(savedCases[0]?.problem).toBe('Printer on floor two shows offline for the whole team');
     expect(savedShots).toHaveLength(1);
     expect(savedShots[0]?.caseId).toBe(ID);
     expect(savedShots[0]?.file.bytes.equals(PNG)).toBe(true);
@@ -132,7 +133,7 @@ describe('2.3 wiring: screenshot upload on the case form', () => {
     expect(savedShots).toEqual([]);
   });
 
-  it('still saves a case with no screenshot (required later by 2.4)', async () => {
+  it('saves a case with no screenshot: the screenshot is optional', async () => {
     const res = await postMultipart(null);
     expect(res.status).toBe(303);
     expect(savedCases).toHaveLength(1);
