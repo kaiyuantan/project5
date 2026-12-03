@@ -74,7 +74,7 @@
 - [x] 5.2 Helpfulness percentage shown on the Level 2 page
 
 ## Phase 7: Finish (A, then Both)
-- [ ] 7.1 Quick security pass: headers, rate limits, upload checks, permission tests all passing; `npm audit` clean or explained
+- [x] 7.1 Quick security pass: headers, rate limits, upload checks, permission tests all passing; `npm audit` clean or explained
 - [ ] 7.5 (Both) README run instructions and the demo script
 - [ ] 7.6 (Both) Run the full demo flow together and fix what breaks
 
