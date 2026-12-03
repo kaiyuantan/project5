@@ -36,6 +36,7 @@ See `docs/PLAN.md`. Feature code lives in `src/modules/<feature>/`; shared conce
 
 ## Parallel work: subagents and worktrees (read before spawning or being spawned)
 Two people, each with their own Claude and subagents, work at the same time. **Read `docs/WORKFLOW.md` and `docs/OWNERSHIP.md` first.**
+- **Starting a batch of work? Use the `assign-wave` skill** (`.claude/skills/assign-wave`). It runs `npm run plan-wave -- --person <A|B>`, which picks tasks that can't clash on files, then hands them to subagents.
 - **Assign tasks by the files they change.** Look up each task's write set in `docs/OWNERSHIP.md`. Run tasks at the same time only if their write sets don't overlap each other or any live claim from either person.
 - **Claim before you write.** Create the worktree with `scripts/worktree.sh create <task-id> <name> <A|B> <paths...>`. It claims the paths on the shared `claims` branch and refuses if anyone (including the other person's agents) holds them. See current claims with `scripts/claim.sh list`.
 - **If two tasks need the same file:** merge them into one task, or order them (the second starts after the first merges), or split the file. Don't edit the same file in parallel.
