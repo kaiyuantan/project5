@@ -20,15 +20,5 @@ ui-26	B	tests/cases	2026-12-03T06:32:14Z
 4.5	B	src/public/css/suggestions.css	2026-12-03T06:42:48Z
 4.5	B	tests/rag/4.5-suggestion-panel.test.ts	2026-12-03T06:42:48Z
 dash	A	tests/permissions/1.8-route-matrix.test.ts	2026-12-03T06:46:12Z
-brand	A	src/public/css/base.css	2026-12-03T06:48:48Z
-brand	A	src/public/css/components.css	2026-12-03T06:48:48Z
-brand	A	src/public/brand	2026-12-03T06:48:48Z
-brand	A	src/modules/static	2026-12-03T06:48:48Z
-brand	A	src/views/brand.ts	2026-12-03T06:48:48Z
-brand	A	src/modules/users/views/login.ts	2026-12-03T06:48:48Z
-brand	A	src/modules/users/views/login.css	2026-12-03T06:48:48Z
-brand	A	src/modules/users/views/login.client.js	2026-12-03T06:48:48Z
-brand	A	src/middleware/errors.ts	2026-12-03T06:48:48Z
-brand	A	docs/BRAND.md	2026-12-03T06:48:48Z
-brand	A	docs/BRAND-MIGRATION.md	2026-12-03T06:48:48Z
-brand	A	tests/brand	2026-12-03T06:48:48Z
+brand	A	src/app.ts	2026-12-03T06:54:06Z
+brand	A	src/middleware/static.ts	2026-12-03T06:54:06Z
