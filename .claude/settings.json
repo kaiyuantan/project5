@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } },
+    "heydamir": { "source": { "source": "github", "repo": "heydamir/unslop" } }
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true,
+    "unslop@heydamir": true
+  }
+}
