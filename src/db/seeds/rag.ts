@@ -41,7 +41,7 @@ export const seedCases: readonly SeedCase[] = [
   {
     title: 'Windows signs in with a temporary profile',
     body:
-      "Problem: After login the desktop, documents and settings are gone, and a banner says \"We can't sign in to your account\" and the user has a temporary profile. " +
+      'Problem: After login the desktop, documents and settings are gone, and a banner says "We can\'t sign in to your account" and the user has a temporary profile. ' +
       'Recent events: A forced restart during a Windows update. ' +
       'Tried: Rebooting several times.',
     resolution:
@@ -59,7 +59,7 @@ export const seedCases: readonly SeedCase[] = [
   {
     title: 'Outlook search and navigation pane unresponsive after Windows upgrade',
     body:
-      "Problem: The Outlook search box returns no results and the folder tree is unresponsive. " +
+      'Problem: The Outlook search box returns no results and the folder tree is unresponsive. ' +
       'Recent events: An in-place upgrade to a newer Windows 11 build. ' +
       'Tried: Repairing Office, with no change.',
     resolution:
