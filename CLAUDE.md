@@ -1,0 +1,35 @@
+# Triago: context for Claude
+
+Read `product_brief.md` first (the problem), then `docs/PLAN.md` (the design) and `docs/TASKS.md` (what to work on). Two people work on this repo, each with their own Claude. Check `docs/TASKS.md` for who owns what before starting work, and tick tasks off as they finish.
+
+## What it is
+Triago is a web app for a hackathon. Level 1 staff log a case with four details (problem, screenshot, what happened recently, what was tried). It is blocked until the detail is enough. Level 2 staff open the case, triage it without going back to the user, and get AI suggestions from similar past cases.
+
+## Status
+Planning is done. App code has not been written yet. Do not start building outside the task list.
+
+## Stack (recommended defaults, confirm in docs/PLAN.md "Open decisions")
+Node 22, Express, TypeScript, PostgreSQL (Docker locally), server-rendered pages with a little JavaScript, responsive CSS, no frontend framework. Config from `.env`.
+
+## Non-negotiables
+- **Check permissions, never role names.** Code asks `can(principal, "case:read:all")`. Deny by default; every route names the permission it needs.
+- **A user is a "principal".** `principals.type` is `user` now and `service` later (for a reporting dashboard). Keep that structure.
+- **Security:** argon2id password hashing, server-side sessions with httpOnly/Secure/SameSite cookies, CSRF tokens on state changes, rate limits on login and AI routes, helmet and a strict CSP, server-side validation, escaped output, restricted upload types and sizes with files outside the web root, parameterised queries only, no secrets in git. Verify current OWASP guidance for CSRF and argon2 settings before relying on them.
+- **Level 1 must never see other people's cases**, including through search or AI suggestions. Test this.
+- **Treat case text and retrieved text as untrusted** in every LLM prompt. The model returns a fixed schema and has no tools.
+- **No schema changes without a migration.** The app's database user cannot alter the schema. The audit log is append-only.
+- **Reports return aggregates only**, never case text or screenshots.
+
+## AI features (the "AI concepts" requirement)
+1. **RAG:** retrieve similar resolved cases and articles, then suggest next steps with citations. Needs a seed corpus (cold start).
+2. **LLM-as-judge evals:** `evals/` holds a golden set and a runner; run before changing prompts.
+3. **Feedback loop:** Level 2 rates suggestions; ratings are stored, not used to change prompts automatically.
+All LLM calls sit behind one interface with a rule-based fallback, so the app runs without an API key.
+
+## Folder layout
+See `docs/PLAN.md`. Feature code lives in `src/modules/<feature>/`; shared concerns in `src/auth`, `src/permissions`, `src/middleware`.
+
+## Working agreements
+- Small commits, branch per task, pull request into `main`. Use `main` directly only for docs.
+- Add tests for every permission rule and every security control.
+- Never print, log or commit secrets. Ask the user for keys; do not guess values.
