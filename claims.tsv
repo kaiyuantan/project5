@@ -1,5 +1,3 @@
-1.8	A	tests/permissions	2026-12-03T06:09:42Z
-1.8	A	tests/security	2026-12-03T06:09:42Z
 3.2	B	src/modules/screening/llm-screen.ts	2026-12-03T06:24:55Z
 3.2	B	src/modules/screening/index.ts	2026-12-03T06:24:55Z
 3.2	B	tests/screening/3.2-llm-screen.test.ts	2026-12-03T06:24:55Z
