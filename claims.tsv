@@ -1,7 +1,3 @@
 video2	A	site/media/**	2026-12-03T07:26:06Z
 video2	A	site/video/**	2026-12-03T07:26:06Z
-dash-link	A	src/modules/cases/views/case-list.ts	2026-12-03T07:54:50Z
-dash-link	A	src/modules/cases/views/case-detail.ts	2026-12-03T07:54:50Z
-dash-link	A	src/modules/cases/list-routes.ts	2026-12-03T07:54:50Z
-dash-link	A	tests/permissions/dash-link-*.test.ts	2026-12-03T07:54:50Z
 8.1	B	tests/feedback/5.1-feedback.test.ts	2026-12-03T07:58:58Z
