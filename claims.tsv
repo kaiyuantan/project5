@@ -10,3 +10,7 @@ screen-redact	A	src/modules/screening/llm-screen.ts	2026-12-03T07:43:44Z
 screen-redact	A	tests/screening/redaction-*.test.ts	2026-12-03T07:43:44Z
 7.1	A	src/modules/rag/index.ts	2026-12-03T07:44:17Z
 7.1	A	src/modules/cases/routes.ts	2026-12-03T07:44:17Z
+case-thumbs	A	src/modules/cases/list-routes.ts	2026-12-03T07:44:42Z
+case-thumbs	A	src/views/page-header.ts	2026-12-03T07:44:42Z
+case-thumbs	A	src/modules/users/index.ts	2026-12-03T07:44:42Z
+case-thumbs	A	tests/permissions/case-thumbs-admin-link.test.ts	2026-12-03T07:44:42Z
