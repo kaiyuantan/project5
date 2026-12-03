@@ -4,3 +4,8 @@ overall-fixes	A	package.json	2026-12-03T06:13:48Z
 overall-fixes	A	scripts/copy-assets.mjs	2026-12-03T06:13:48Z
 overall-fixes	A	src/middleware/authz.ts	2026-12-03T06:13:48Z
 overall-fixes	A	README.md	2026-12-03T06:13:48Z
+redirect-detail	B	src/modules/cases/routes.ts	2026-12-03T06:15:58Z
+redirect-detail	B	src/modules/cases/views/case-form.ts	2026-12-03T06:15:58Z
+redirect-detail	B	tests/cases/2.2-case-form.test.ts	2026-12-03T06:15:58Z
+redirect-detail	B	tests/cases/2.3-wire-uploads.test.ts	2026-12-03T06:15:58Z
+redirect-detail	B	tests/cases/2.4-validation.test.ts	2026-12-03T06:15:58Z
