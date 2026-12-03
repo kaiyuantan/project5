@@ -6,7 +6,7 @@ Read `product_brief.md` first (the problem), then `docs/PLAN.md` (the design) an
 Triago is a web app for a hackathon. Level 1 staff log a case with four details (problem, screenshot, what happened recently, what was tried). It is blocked until the detail is enough. Level 2 staff open the case, triage it without going back to the user, and get AI suggestions from similar past cases.
 
 ## Status
-Planning is done. App code has not been written yet. Do not start building outside the task list.
+Planning is done and the project skeleton is merged (tasks 0.3 and 0.4). We are on a 3-hour build: the in-scope tasks are in `docs/TASKS.md`, each marked A or B. Do not build outside the task list, and do not start the "After the hackathon" tasks.
 
 ## Stack (recommended defaults, confirm in docs/PLAN.md "Open decisions")
 Node 22, Express, TypeScript, PostgreSQL (Docker locally), server-rendered pages with a little JavaScript, responsive CSS, no frontend framework. Config from `.env`.

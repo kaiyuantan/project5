@@ -67,7 +67,7 @@ export function parseTasks(md: string): TaskInfo[] {
     if (!t) continue;
     let title = t[3] ?? '';
     let lane = phaseLane;
-    const override = /^\((A|B)\)\s*/.exec(title);
+    const override = /^\((A|B|Both)\)\s*/.exec(title);
     if (override) {
       lane = override[1] as Lane;
       title = title.slice(override[0].length);
@@ -155,7 +155,9 @@ export function planWave(input: PlanInput): Plan {
       continue;
     }
     const waiting = m.afterAll
-      ? tasks.filter((t) => t.id !== task.id && !t.id.startsWith('7.') && !done.has(t.id))
+      ? tasks.filter(
+          (t) => t.id !== task.id && t.lane !== '?' && !t.id.startsWith('7.') && !done.has(t.id),
+        )
       : m.after.filter((a) => !done.has(a)).map((id) => ({ id }));
     if (waiting.length > 0) {
       skip(task.id, `waiting for ${waiting.map((w) => w.id).join(', ')}`);
