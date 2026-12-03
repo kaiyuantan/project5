@@ -1,6 +1,3 @@
-1.2	A	src/db/seeds/auth.ts	2026-12-03T05:54:07Z
-1.2	A	.env.example	2026-12-03T05:54:07Z
-1.2	A	tests/db/1.2-seed-auth.test.ts	2026-12-03T05:54:07Z
 wire-uploads	B	src/modules/cases/routes.ts	2026-12-03T05:57:36Z
 wire-uploads	B	src/modules/cases/views/case-form.client.js	2026-12-03T05:57:36Z
 wire-uploads	B	tests/cases/2.3-wire-uploads.test.ts	2026-12-03T05:57:36Z
