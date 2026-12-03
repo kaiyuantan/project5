@@ -2,6 +2,8 @@
 
 _Log it once. Triage it fast._
 
+![Triago landing page](docs/images/landing-page.png)
+
 **Team:** Level 2 Technical Team  
 **Category:** Work
 
@@ -141,9 +143,15 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/triago_test npm te
 
 Caveat: the test database is shared by every test run that points at it. Two people (or two worktrees) running the suite against the same database at the same time can fail each other's tests. Give each person and each worktree their own test database, and never point `TEST_DATABASE_URL` at the database you demo from.
 
+## Demo video
+
+A 2:06 walkthrough with voice-over of the workflow from the Level 1 and the Level 2 point of view: [`docs/media/triago-demo.mp4`](docs/media/triago-demo.mp4) (open the file, or download it, to play).
+
+[![Watch the Triago demo video](site/media/poster.png)](docs/media/triago-demo.mp4)
+
 ## Landing page and promo video
 
-The [`site/`](site/) folder holds a standalone landing page for the presentation and the promo video. Open `site/index.html` from disk, or see [`site/README.md`](site/README.md) for how to serve and present it. The video source and its voice-over script are in `site/video/` (see `site/video/SCRIPT.md`), and the rendered video is `site/media/triago-demo.webm`.
+The [`site/`](site/) folder holds a standalone landing page for the presentation and the promo video. Serve it on port 4177 (`cd site && python -m http.server 4177`, then open http://localhost:4177/), open `site/index.html` from disk, or see [`site/README.md`](site/README.md) for how to serve and present it. The video source and its voice-over script are in `site/video/` (see `site/video/SCRIPT.md`), and the rendered video is `site/media/triago-demo.webm`.
 
 ## Security notes
 
