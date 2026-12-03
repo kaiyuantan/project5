@@ -6,3 +6,20 @@
 
 # Agent worktrees (one per task)
 .claude/worktrees/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+npm-debug.log*
+
+# Uploaded files live outside the web root and never in git
+storage/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

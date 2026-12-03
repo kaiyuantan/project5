@@ -48,3 +48,26 @@ and check [`scripts/bot-quota.sh`](scripts/bot-quota.sh) before filing.
 **Category:** Work
 
 Triago is a case intake tool that gets cases to the Level 2 technical team with the details already in hand. Level 1 logs the problem, a screenshot, what happened recently and what was tried, and is stopped if the detail is too thin. Level 2 can then triage the case without going back to the user. That cuts the back and forth, which can stretch to a week. It also logs cases for the first time, so the team can show management the manpower they need.
+
+## Getting started
+
+Needs Node 22 and Docker. The first-time team setup is in [`docs/WORKFLOW.md`](docs/WORKFLOW.md).
+
+```bash
+cp .env.example .env     # then set SESSION_SECRET (see the comment in the file)
+npm install
+npm run db:up            # starts Postgres in Docker
+npm run migrate          # creates the database tables
+npm run dev              # http://localhost:3000/health
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the app and restart on changes |
+| `npm run check` | Typecheck, lint, format check and tests (run before every pull request) |
+| `npm test` | Tests only. Set `TEST_DATABASE_URL` to a throwaway database to include the migration tests |
+| `npm run migrate` | Apply new database migrations |
+| `npm run build` / `npm start` | Compile and run the production build |
+| `npm run format` | Auto-format the code |
+
+The project plan is in [`docs/PLAN.md`](docs/PLAN.md) and the task list is in [`docs/TASKS.md`](docs/TASKS.md).
