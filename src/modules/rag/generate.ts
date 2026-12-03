@@ -10,7 +10,8 @@
  *   document.
  * - Steps are plain text: links are stripped and length is capped. Views must still escape them.
  * - No key, an unavailable model or a bad reply falls back to rules built from the retrieved cases.
- * - Personal data must be redacted before text leaves for the model (`redact` dep).
+ * - Personal data is redacted before text leaves for the model, with the real redactor from
+ *   redact.ts (4.6) unless a caller injects its own `redact` dep.
  *
  * Callers must check `suggestion:read` first (Level 1 must never see suggestions); the routes in
  * 4.5 do that. Table and column names are copied from docs/SCHEMA.md (4.2).
@@ -19,6 +20,7 @@ import { z } from 'zod';
 import { getPool } from '../../db/client.js';
 import { HttpError } from '../../middleware/errors.js';
 import { llmFromEnv, withFallback, type LlmClient } from '../screening/llm.js';
+import { createRedactor } from './redact.js';
 import { retrieveSimilar, type CaseText, type RetrievedDocument } from './retrieve.js';
 
 /** The part of pg's Pool that this module needs (lets tests pass a fake). */
@@ -65,13 +67,6 @@ export const MAX_STEP_CHARS = 400;
 const MAX_FIELD_CHARS_SENT = 3000;
 const MAX_FALLBACK_CITES = 3;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/**
- * TODO(4.6): replace this identity default with the real redactor from src/modules/rag/redact.ts
- * (Person A) once it is merged. Until then personal data is NOT removed before text goes to the
- * model, so do not turn on a live LLM key for real cases before 4.6 lands.
- */
-const identityRedact = (text: string): string => text;
 
 export const suggestionSchema = z.object({
   steps: z.array(z.string().min(1).max(MAX_STEP_CHARS)).min(1).max(MAX_STEPS),
@@ -204,7 +199,10 @@ const toDate = (v: unknown): Date => (v instanceof Date ? v : new Date(String(v)
 export async function suggestForCase(caseId: string, deps: GenerateDeps = {}): Promise<Suggestion> {
   const db = deps.db ?? getPool();
   const retrieve = deps.retrieve ?? retrieveSimilar;
-  const redact = deps.redact ?? identityRedact;
+  // One redactor per prompt, so the same email or IP gets the same placeholder in the case text
+  // and in the retrieved documents. A caller (tests) can still inject its own.
+  const redactor = createRedactor();
+  const redact = deps.redact ?? ((text: string) => redactor.redact(text));
 
   const caseText = await loadCase(db, caseId);
   const docs = await retrieve(db, caseText);

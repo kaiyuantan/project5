@@ -200,6 +200,43 @@ describe('4.4 suggestForCase', () => {
     }
   });
 
+  it('by default masks personal data (4.6 redactor) in the case and the retrieved documents', async () => {
+    const { db } = fakeDb({
+      problem: 'Ada Lovelace (ada@corp.example, 192.168.1.10) cannot open her mailbox',
+      recent_events: 'Call from +44 20 7946 0958 about ada@corp.example',
+      what_was_tried: 'Pinged 192.168.1.10',
+    });
+    const { llm, structured } = fakeLlm({ steps: ['s'], cited_ids: [D1] });
+    const leaky: RetrievedDocument[] = [
+      {
+        id: D1,
+        title: 'Mailbox access',
+        body: 'User bob@corp.example on host 10.0.0.7 reported it',
+        resolution: 'Re-added the profile for bob@corp.example',
+        score: 0.5,
+      },
+    ];
+    await suggestForCase(CASE_ID, { db, llm, retrieve: retrieveWith(leaky) }); // no redact dep
+    const user = sentUser(structured).user;
+
+    for (const secret of [
+      'ada@corp.example',
+      'bob@corp.example',
+      '192.168.1.10',
+      '10.0.0.7',
+      '7946 0958',
+    ]) {
+      expect(user).not.toContain(secret);
+    }
+    // Same value, same placeholder, across the case text and the documents.
+    expect(user).toContain('[EMAIL_1]');
+    expect(user).toContain('[EMAIL_2]');
+    expect(user).toContain('[IP_1]');
+    expect(user.match(/\[EMAIL_1\]/g)!.length).toBeGreaterThanOrEqual(2);
+    // Ordinary text is untouched.
+    expect(user).toContain('cannot open her mailbox');
+  });
+
   it('throws NotFoundError for an unknown or malformed case id', async () => {
     const { db } = fakeDb(null);
     await expect(
