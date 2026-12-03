@@ -175,9 +175,10 @@ Code checks **permissions**, never role names: `can(principal, "case:read:all")`
 | `suggestion:read` | See suggested next steps and similar cases | | yes | yes |
 | `suggestion:rate` | Rate a suggestion (thumbs up or down) | | yes | |
 | `user:manage` | Reserved for later (no admin pages in this build) | | | yes |
+| `report:read` | Read aggregate reports (counts only, never case text) | | | yes |
 
 Rules that follow from this:
 - **level1 never sees other people's cases**, screenshots, search results or suggestions. A screenshot is readable only if its parent case is.
 - Attachments have no permissions of their own; they follow the parent case.
 - Seed users (task 1.2): one each of level1, level2 and admin, with passwords from `.env`, never committed.
-- Later (not in this build): `report:read`, `audit:read`, `corpus:manage`, and a `service` principal for a reporting dashboard.
+- `report:read` is declared now (admin dashboard, `src/modules/reports/`). Later (not in this build): `audit:read`, `corpus:manage`, and a `service` principal for a reporting dashboard.
