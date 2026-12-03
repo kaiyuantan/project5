@@ -2,3 +2,11 @@ panel-integration	B	src/modules/cases/list-routes.ts	2026-12-03T07:21:28Z
 panel-integration	B	src/modules/cases/views/case-detail.ts	2026-12-03T07:21:28Z
 panel-integration	B	src/modules/cases/views/case-list.ts	2026-12-03T07:21:28Z
 panel-integration	B	tests/cases/panel-integration.test.ts	2026-12-03T07:21:28Z
+5.1	A	src/modules/feedback	2026-12-03T07:23:35Z
+5.1	A	src/db/migrations/*_5.1_*.sql	2026-12-03T07:23:35Z
+5.1	A	tests/feedback	2026-12-03T07:23:35Z
+5.1	A	tests/permissions/5.1-*.test.ts	2026-12-03T07:23:35Z
+5.1	A	src/modules/rag/views/suggestion-panel.ts	2026-12-03T07:23:35Z
+5.1	A	src/modules/rag/index.ts	2026-12-03T07:23:35Z
+5.1	A	tests/permissions/1.8-route-matrix.test.ts	2026-12-03T07:23:35Z
+5.1	A	tests/security/1.8-csrf-app.test.ts	2026-12-03T07:23:35Z
