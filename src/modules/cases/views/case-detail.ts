@@ -25,7 +25,15 @@ export interface CaseDetailView {
   /** Message and form values after a refused status change. */
   error?: string | undefined;
   draft?: { status: string; resolution: string } | undefined;
+  /**
+   * The suggestion panel (4.5), already rendered and escaped by the rag module. Only set for
+   * viewers with suggestion:read, so Level 1 pages never carry it.
+   */
+  suggestionPanel?: string | undefined;
 }
+
+/** Stylesheet for the suggestion panel, served by the rag module behind suggestion:read. */
+const SUGGESTION_CSS = '\n  <link rel="stylesheet" href="/suggestions/assets/suggestions.css">';
 
 function section(title: string, text: string): string {
   return `<section class="detail-block">
@@ -128,11 +136,13 @@ export function renderCaseDetail(view: CaseDetailView): string {
     ${section('What happened recently?', detail.recentEvents)}
     ${section('What has been tried?', detail.whatWasTried)}
     ${resolution}
+    ${view.suggestionPanel ?? ''}
     ${view.canUpdateStatus ? statusForm(view) : ''}`;
   return renderShell(
     excerpt(detail.problem, 40),
     body,
     { csrfToken: view.csrfToken, casesLabel: view.backLabel, canCreate: view.canCreate },
     undefined,
+    view.suggestionPanel ? SUGGESTION_CSS : '',
   );
 }
