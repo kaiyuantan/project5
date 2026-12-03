@@ -4,3 +4,7 @@
 3.2	B	tests/screening/2.4-rules.test.ts	2026-12-03T06:24:55Z
 3.2	B	tests/cases/2.4-validation.test.ts	2026-12-03T06:24:55Z
 3.2-setup	B	tests/setup.ts	2026-12-03T06:25:22Z
+ui-fixes-a	A	src/middleware/csrf.ts	2026-12-03T06:25:52Z
+ui-fixes-a	A	src/middleware/errors.ts	2026-12-03T06:25:52Z
+ui-fixes-a	A	src/app.ts	2026-12-03T06:25:52Z
+ui-fixes-a	A	tests/ui-fixes-a.test.ts	2026-12-03T06:25:52Z
