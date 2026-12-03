@@ -25,6 +25,11 @@ export async function createApp(): Promise<Express> {
   const auth = getAuth();
   // /health must not depend on the database: skip the session lookup there.
   app.use((req, res, next) => (req.path === '/health' ? next() : auth.session(req, res, next)));
+  // Signed-in pages must never come from a cache (Back after sign-out would show them).
+  app.use((req, res, next) => {
+    if (req.principal) res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use(
     csrfProtection({
       secret: config.SESSION_SECRET,

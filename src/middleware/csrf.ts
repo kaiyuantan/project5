@@ -120,18 +120,19 @@ export function csrfProtection(options: CsrfOptions): RequestHandler {
   };
 
   return (req, res, next) => {
+    // Lazy on first read. Enumerable on purpose, so res.render() passes csrfToken to
+    // views: any rendered page therefore gets a token (and the pre-session cookie).
+    // Defined for every method, so a form re-rendered after a failed POST still carries a
+    // working token. Known limit: two parallel first visits without a cookie each get their
+    // own pre-session value and the later Set-Cookie wins, so the earlier tab's token fails
+    // once (reload fixes it). Accepted for now.
+    let token: string | undefined;
+    Object.defineProperty(res.locals, 'csrfToken', {
+      enumerable: true,
+      configurable: true,
+      get: () => (token ??= issue(req, res)),
+    });
     if (SAFE_METHODS.has(req.method)) {
-      let token: string | undefined;
-      // Lazy on first read. Enumerable on purpose, so res.render() passes csrfToken to
-      // views: any rendered page therefore gets a token (and the pre-session cookie).
-      // Known limit: two parallel first visits without a cookie each get their own
-      // pre-session value and the later Set-Cookie wins, so the earlier tab's token
-      // fails once (reload fixes it). Accepted for now.
-      Object.defineProperty(res.locals, 'csrfToken', {
-        enumerable: true,
-        configurable: true,
-        get: () => (token ??= issue(req, res)),
-      });
       next();
       return;
     }
