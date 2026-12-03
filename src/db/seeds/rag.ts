@@ -2,8 +2,14 @@
  * Task 0.5: synthetic resolved cases for the retrieval corpus (DRAFT: a person must correct them).
  * Shape matches the `documents` table in docs/SCHEMA.md (source = 'seed', synthetic = true).
  * `body` = problem, recent events, what was tried. `resolution` = what fixed it.
- * The loader that inserts these is task 4.2; this file is data only.
+ * Task 4.2: `loadSeedCases` inserts them. Run directly (`tsx src/db/seeds/rag.ts`) to load them.
  */
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+import { loadEnvFile } from '../../config/load-env.js';
+import { logger } from '../../config/logger.js';
+
 export interface SeedCase {
   title: string;
   body: string;
@@ -102,3 +108,80 @@ export const seedCases: readonly SeedCase[] = [
       'Close OneNote, then rename the local OneNote cache folder at `%localappdata%\\Microsoft\\OneNote\\16.0\\cache`. Reopen OneNote so it rebuilds the cache and redownloads the notebook from the server. Check first that all changes have synced in OneNote on the web.',
   },
 ];
+
+/** Serialises seed runs so two at once cannot both insert the same case. */
+const LOCK_ID = 727276;
+
+export interface LoadResult {
+  inserted: number;
+  updated: number;
+}
+
+/**
+ * Loads the seed cases into `documents` (source 'seed', synthetic true). Idempotent: the key is
+ * the title among source='seed' rows, so a second run inserts nothing and an edited seed case
+ * is updated in place. Ids stay the same, so suggestions that cite a seed document keep working.
+ * Rows from real resolved cases (source 'case') are never touched.
+ * `db` must be a single connection (not a Pool) because the load is one transaction.
+ */
+export async function loadSeedCases(
+  db: pg.ClientBase,
+  cases: readonly SeedCase[] = seedCases,
+): Promise<LoadResult> {
+  const titles = cases.map((c) => c.title);
+  if (new Set(titles).size !== titles.length) throw new Error('Seed case titles must be unique');
+
+  const result: LoadResult = { inserted: 0, updated: 0 };
+  await db.query('BEGIN');
+  try {
+    await db.query('SELECT pg_advisory_xact_lock($1)', [LOCK_ID]);
+    for (const c of cases) {
+      const upd = await db.query(
+        `UPDATE documents SET body = $2, resolution = $3
+          WHERE source = 'seed' AND title = $1 AND (body <> $2 OR resolution <> $3)`,
+        [c.title, c.body, c.resolution],
+      );
+      if ((upd.rowCount ?? 0) > 0) {
+        result.updated += 1;
+        continue;
+      }
+      const ins = await db.query(
+        `INSERT INTO documents (source, synthetic, title, body, resolution)
+         SELECT 'seed', true, $1, $2, $3
+          WHERE NOT EXISTS (SELECT 1 FROM documents WHERE source = 'seed' AND title = $1)`,
+        [c.title, c.body, c.resolution],
+      );
+      result.inserted += ins.rowCount ?? 0;
+    }
+    await db.query('COMMIT');
+    return result;
+  } catch (err) {
+    await db.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  }
+}
+
+// Run directly: `tsx src/db/seeds/rag.ts`
+const samePath = (a: string, b: string): boolean =>
+  process.platform === 'win32'
+    ? resolve(a).toLowerCase() === resolve(b).toLowerCase()
+    : resolve(a) === resolve(b);
+
+if (process.argv[1] && samePath(fileURLToPath(import.meta.url), process.argv[1])) {
+  loadEnvFile();
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    logger.error('DATABASE_URL is not set');
+    process.exit(1);
+  }
+  const client = new pg.Client({ connectionString: url });
+  client
+    .connect()
+    .then(() => loadSeedCases(client))
+    .then((r) => logger.info('seed cases loaded', { ...r }))
+    .catch((err: unknown) => {
+      logger.error('seed failed', { error: err instanceof Error ? err.message : String(err) });
+      process.exitCode = 1;
+    })
+    .finally(() => client.end().catch(() => undefined));
+}
