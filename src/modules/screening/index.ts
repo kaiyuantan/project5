@@ -1,6 +1,8 @@
 import { getPool } from '../../db/client.js';
 import { secureRouter } from '../../middleware/authz.js';
-import { screenByRules, type ScreeningInput, type ScreeningResult } from './rules.js';
+import { type ScreeningInput } from './rules.js';
+import { screenWithLlm, type ScreeningOutcome } from './llm-screen.js';
+import type { LlmClient } from './llm.js';
 
 /**
  * The module loader mounts every module folder and needs a secure router. Screening has no
@@ -16,16 +18,18 @@ export {
   type ScreeningResult,
 } from './rules.js';
 
-/** TODO(3.1/3.2): try the LLM first and fall back to the rules. Until then it is rules only. */
-export type ScreeningMethod = 'rules' | 'llm';
+export type { ScreeningOutcome } from './llm-screen.js';
+export type ScreeningMethod = ScreeningOutcome['method'];
 
-export interface ScreeningOutcome extends ScreeningResult {
-  method: ScreeningMethod;
-  model: string | null;
-}
-
-export async function screenCase(input: ScreeningInput): Promise<ScreeningOutcome> {
-  return { ...screenByRules(input), method: 'rules', model: null };
+/**
+ * Screens a case: the model first (3.2), with the rules as the floor and as the fallback when
+ * there is no key or the model fails. Pass `null` to force rules only (tests).
+ */
+export async function screenCase(
+  input: ScreeningInput,
+  llm?: LlmClient | null,
+): Promise<ScreeningOutcome> {
+  return llm === undefined ? screenWithLlm(input) : screenWithLlm(input, llm);
 }
 
 /** The part of pg's Pool that recording needs (lets tests pass a fake). */
