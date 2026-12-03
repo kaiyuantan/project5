@@ -88,7 +88,15 @@ beforeAll(async () => {
   app.get('/token', (_req, res) => {
     res.json({ token: res.locals.csrfToken });
   });
-  app.use('/self-help', createSelfHelpRouter({ store, suggester, clock: () => now }));
+  app.use(
+    '/self-help',
+    createSelfHelpRouter({
+      store,
+      suggester,
+      clock: () => now,
+      rateLimit: (_req, _res, next) => next(),
+    }),
+  );
   app.use(errorHandler);
   server = app.listen(0);
   await new Promise<void>((resolve) => server.once('listening', resolve));

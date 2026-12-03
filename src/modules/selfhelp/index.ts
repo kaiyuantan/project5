@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { HttpError } from '../../middleware/errors.js';
 import { principalOf, requirePermission, secureRouter } from '../../middleware/authz.js';
+import { aiRateLimit } from '../../middleware/rate-limit.js';
+import type { RequestHandler } from 'express';
 import { screenByRules } from '../screening/rules.js';
 import { suggestFromDraft, type DraftSuggestion } from '../rag/generate.js';
 import { defaultStore, type SelfHelpStore } from './store.js';
@@ -47,6 +49,8 @@ export interface SelfHelpDeps {
   store?: SelfHelpStore;
   suggester?: Suggester;
   clock?: () => Date;
+  /** Per-person burst limit on the model route (src/middleware/rate-limit.ts). Tests pass a no-op. */
+  rateLimit?: RequestHandler;
 }
 
 export function createSelfHelpRouter(deps: SelfHelpDeps = {}) {
@@ -55,8 +59,9 @@ export function createSelfHelpRouter(deps: SelfHelpDeps = {}) {
   const clock = deps.clock ?? (() => new Date());
   const router = secureRouter();
   const gate = requirePermission(USE_PERMISSION);
+  const limit = deps.rateLimit ?? aiRateLimit();
 
-  router.post('/', gate, async (req, res) => {
+  router.post('/', gate, limit, async (req, res) => {
     const principal = principalOf(req);
     const parsed = draftSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
