@@ -23,7 +23,8 @@ export async function createApp(): Promise<Express> {
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
   const auth = getAuth();
-  app.use(auth.session);
+  // /health must not depend on the database: skip the session lookup there.
+  app.use((req, res, next) => (req.path === '/health' ? next() : auth.session(req, res, next)));
   app.use(
     csrfProtection({
       secret: config.SESSION_SECRET,
