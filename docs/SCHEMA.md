@@ -1,6 +1,6 @@
 # Triago: database schema and permissions (the contract)
 
-**Status: DRAFT. Not yet approved by both people (task 0.2).** When you both agree, change this line to `APPROVED` and tick 0.2 in `docs/TASKS.md`.
+**Status: APPROVED by both people (task 0.2).** Changes need both people, in the same pull request as the code.
 
 This is the single source of truth for table names, columns and permission names. Anyone (or any agent) creating a migration **copies the SQL below exactly**. Do not invent tables, columns or permission names. If the schema must change, change this file in the same pull request and get the other person to approve it before merging. Adding a column nobody else uses is fine; renaming or removing anything is not, unless both agree.
 

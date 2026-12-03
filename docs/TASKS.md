@@ -37,13 +37,13 @@
 
 ## Phase 0: Decide and set up (Both)
 - [x] 0.1 Decide: retrieval uses Postgres full-text search (no embeddings), run locally only, who holds the LLM key, and whether case text may go to an external LLM
-- [ ] 0.2 Both read `docs/SCHEMA.md` (draft), fix anything wrong, then change its status to APPROVED: the tables, and the roles and permissions (level1, level2, admin; permissions defined in code)
+- [x] 0.2 Both read `docs/SCHEMA.md` (draft), fix anything wrong, then change its status to APPROVED: the tables, and the roles and permissions (level1, level2, admin; permissions defined in code)
 - [x] 0.3 Project skeleton: `package.json`, TypeScript, lint, formatter, test runner, `npm start`, `docker-compose.yml` for Postgres
 - [x] 0.4 Migrations tool and a first migration (done; separate database users for the app and for migrations are moved to the later list)
 - [ ] 0.5 (B) Write about 10 seed cases: realistic resolved cases with a "what fixed it" note (an agent drafts, a person corrects)
 
 ## Phase 1: Accounts and permissions (A)
-- [ ] 1.1 Tables: principals, users, roles, principal_roles, sessions (copy the SQL from `docs/SCHEMA.md`)
+- [x] 1.1 Tables: principals, users, roles, principal_roles, sessions (copy the SQL from `docs/SCHEMA.md`)
 - [ ] 1.2 Seed three users (Level 1, Level 2, admin) from `.env`
 - [ ] 1.3 Login and logout: argon2id, server-side sessions, secure cookies
 - [ ] 1.4 `can()` check and an authorisation middleware; every route names its permission; deny by default
