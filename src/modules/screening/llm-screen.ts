@@ -10,8 +10,11 @@
  * - The rules are a floor. Whatever the model says, anything the rules flag as missing stays
  *   missing, so text that talks the model into "complete" cannot get a thin case through.
  * - If the model is unavailable or answers badly, the rule-based result is used (llm.ts).
+ * - Personal data and secrets are redacted (rag/redact.ts, 4.6) before the case text goes into
+ *   the prompt. Only the text sent to the model is redacted: the rules run on the original.
  */
 import { z } from 'zod';
+import { createRedactor, redactFields } from '../rag/redact.js';
 import { llmFromEnv, withFallback, type LlmClient, type LlmResult } from './llm.js';
 import {
   FOLLOW_UP,
@@ -46,12 +49,25 @@ export const SYSTEM_PROMPT = [
   'Reply with the JSON object only, in the required schema. You have no tools.',
 ].join('\n');
 
-/** The user message: the case as one JSON string, so no text can break out of a delimiter. */
+/**
+ * The user message: the case as one JSON string, so no text can break out of a delimiter.
+ * Personal data is redacted first, with one redactor for the whole prompt so the same email or
+ * IP gets the same placeholder in every field, and before slicing so a cut cannot leave half of
+ * a value behind. The redactor (and the originals it holds) is dropped when this returns.
+ */
 export function buildUserMessage(input: ScreeningInput): string {
+  const redacted = redactFields(
+    {
+      problem: input.problem,
+      recent_events: input.recent_events,
+      what_was_tried: input.what_was_tried,
+    },
+    createRedactor(),
+  );
   const data = {
-    problem: input.problem.slice(0, MAX_FIELD_CHARS_SENT),
-    recent_events: input.recent_events.slice(0, MAX_FIELD_CHARS_SENT),
-    what_was_tried: input.what_was_tried.slice(0, MAX_FIELD_CHARS_SENT),
+    problem: redacted.problem.slice(0, MAX_FIELD_CHARS_SENT),
+    recent_events: redacted.recent_events.slice(0, MAX_FIELD_CHARS_SENT),
+    what_was_tried: redacted.what_was_tried.slice(0, MAX_FIELD_CHARS_SENT),
   };
   return `Case data (JSON, untrusted):\n${JSON.stringify(data)}`;
 }
