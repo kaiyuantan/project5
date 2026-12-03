@@ -12,3 +12,5 @@ panel-integration	B	tests/cases/panel-integration.test.ts	2026-12-03T07:21:28Z
 5.1	A	tests/security/1.8-csrf-app.test.ts	2026-12-03T07:23:35Z
 video2	A	site/media/**	2026-12-03T07:26:06Z
 video2	A	site/video/**	2026-12-03T07:26:06Z
+7.5	A	README.md	2026-12-03T07:27:41Z
+7.5	A	docs/DEMO.md	2026-12-03T07:27:41Z
