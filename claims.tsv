@@ -7,4 +7,3 @@ wire-security	A	src/middleware/csrf.ts	2026-12-03T05:47:47Z
 wire-security	A	src/auth/password.ts	2026-12-03T05:47:47Z
 wire-security	A	docs/TASKS.md	2026-12-03T05:47:47Z
 wire-security	A	tests/security/wire-app.test.ts	2026-12-03T05:47:47Z
-2.2	B	src/modules/cases/views/case-form.client.js	2026-12-03T05:48:51Z
