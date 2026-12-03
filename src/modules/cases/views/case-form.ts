@@ -122,6 +122,7 @@ export function renderCaseForm(view: CaseFormView): string {
 <body>
   <main class="case-page">
     <h1>Log a case</h1>
+    <p><a href="/cases">View my cases</a></p>
     ${saved}
     ${summary}
     <div class="case-layout">

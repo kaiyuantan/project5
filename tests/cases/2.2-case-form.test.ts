@@ -140,6 +140,7 @@ describe('2.2 the form page', () => {
     }
     expect(html).toContain('type="file" id="screenshot" name="screenshot"');
     expect(html).toContain('width=device-width, initial-scale=1');
+    expect(html).toContain('<a href="/cases">View my cases</a>');
     expect(html.match(/<li data-item=/g)).toHaveLength(4);
     expect(html).toContain('0 of 4 filled in');
   });
@@ -228,7 +229,7 @@ describe('2.2 posting a case', () => {
       as('level1', { cookie }),
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`/cases/new?saved=${ID}`);
+    expect(res.headers.get('location')).toBe(`/cases/${ID}`);
     expect(saved).toEqual([
       {
         createdBy: '00000000-0000-4000-8000-00000000000a',

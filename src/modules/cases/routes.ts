@@ -125,8 +125,7 @@ export function createCasesRouter(
     // The screenshot is optional; if one was sent it was already checked above.
     if (file) await saveShot(caseId, file);
     await record(principal.id, outcome, caseId);
-    // TODO(2.5): redirect to the case detail page once it exists.
-    res.redirect(303, `/cases/new?saved=${caseId}`);
+    res.redirect(303, `/cases/${caseId}`);
   });
 
   // Screenshots follow their case: Level 1 only their own, Level 2 all (checked in the handler).
