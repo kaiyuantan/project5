@@ -10,3 +10,5 @@ panel-integration	B	tests/cases/panel-integration.test.ts	2026-12-03T07:21:28Z
 5.1	A	src/modules/rag/index.ts	2026-12-03T07:23:35Z
 5.1	A	tests/permissions/1.8-route-matrix.test.ts	2026-12-03T07:23:35Z
 5.1	A	tests/security/1.8-csrf-app.test.ts	2026-12-03T07:23:35Z
+video2	A	site/media/**	2026-12-03T07:26:06Z
+video2	A	site/video/**	2026-12-03T07:26:06Z
