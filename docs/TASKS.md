@@ -52,8 +52,8 @@
 
 ## Phase 2: Cases and screening (B)
 - [x] 2.1 Tables: cases, attachments, screening_results (copy the SQL from `docs/SCHEMA.md`; needs 1.1 merged first)
-- [ ] 2.2 Case form (problem, recent events, what was tried, screenshot) with a live four-item checklist; responsive from the start (phone and desktop)
-- [ ] 2.3 Upload handling: allowed types only, real type check, size cap, random names, stored outside the web root, served only through an authorised route
+- [x] 2.2 Case form (problem, recent events, what was tried, screenshot) with a live four-item checklist; responsive from the start (phone and desktop)
+- [x] 2.3 Upload handling: allowed types only, real type check, size cap, random names, stored outside the web root, served only through an authorised route
 - [ ] 2.4 Server-side validation and the rule-based screening check ("Please provide more information")
 - [ ] 2.5 Level 1: list and view own cases. Level 2: list all cases, detail page, status change, case count
 - [ ] 2.6 (A) Tests: Level 1 cannot open another person's case or its screenshot; script in case text is escaped
