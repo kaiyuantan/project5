@@ -19,6 +19,4 @@ ui-26	B	tests/cases	2026-12-03T06:32:14Z
 4.5	B	src/modules/rag/permissions.ts	2026-12-03T06:42:48Z
 4.5	B	src/public/css/suggestions.css	2026-12-03T06:42:48Z
 4.5	B	tests/rag/4.5-suggestion-panel.test.ts	2026-12-03T06:42:48Z
-dash	A	src/modules/reports	2026-12-03T06:45:30Z
-dash	A	tests/reports	2026-12-03T06:45:30Z
-dash	A	docs/SCHEMA.md	2026-12-03T06:45:30Z
+dash	A	tests/permissions/1.8-route-matrix.test.ts	2026-12-03T06:46:12Z
