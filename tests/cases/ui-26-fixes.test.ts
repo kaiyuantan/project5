@@ -297,14 +297,14 @@ describe('26.4 focus, address and the dropped screenshot choice', () => {
   });
 });
 
-describe('26.5 the checklist and the optional screenshot agree', () => {
-  it('counts only the three required items; the screenshot is shown apart, as optional', () => {
+describe('26.5 the checklist and the recommended screenshot agree', () => {
+  it('counts only the three required items; the screenshot is shown apart, as recommended', () => {
     const html = renderCaseForm({
       csrfToken: 't',
-      values: { problem: 'x', recent_events: '', what_was_tried: '' },
+      values: { problem: GOOD.problem, recent_events: '', what_was_tried: '' },
     });
-    expect(html).toContain('1 of 3 required filled in');
-    expect(html).toContain('A screenshot (optional)');
+    expect(html).toContain('1 of 3 required details ready');
+    expect(html).toContain('Screenshot (recommended)');
     const required = /<ul id="checklist-items">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
     expect(required.match(/<li /g)).toHaveLength(3);
     expect(required).not.toContain('screenshot');
@@ -317,7 +317,7 @@ describe('26.5 the checklist and the optional screenshot agree', () => {
   });
 
   it('the client script uses the same wording and does not count the file', () => {
-    expect(clientJs).toContain("' required filled in'");
+    expect(clientJs).toContain("' required details ready'");
     expect(clientJs).toContain("inputs[i].type !== 'file'");
     expect(clientJs).not.toContain('of 4');
   });

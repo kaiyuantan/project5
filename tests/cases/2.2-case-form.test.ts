@@ -142,7 +142,7 @@ describe('2.2 the form page', () => {
     expect(html).toContain('width=device-width, initial-scale=1');
     expect(html).toContain('<a href="/cases">My cases</a>');
     expect(html.match(/<li data-item=/g)).toHaveLength(4);
-    expect(html).toContain('0 of 3 required filled in');
+    expect(html).toContain('0 of 3 required details ready');
   });
 
   it('serves its CSS and script to level1', async () => {
@@ -177,10 +177,11 @@ describe('2.2 the form page', () => {
 describe('2.2 live checklist', () => {
   const empty = { problem: '', recent_events: '', what_was_tried: '' };
 
-  it('ticks each item as it is filled in; blank or whitespace does not count', () => {
+  it('ticks an item only when the screening rules would accept it', () => {
     expect(buildChecklist(empty, false).every((i) => !i.done)).toBe(true);
+    // One character, or whitespace, is not enough detail: the server would block it.
     const some = buildChecklist({ ...empty, problem: 'x', what_was_tried: '   ' }, true);
-    expect(some.filter((i) => i.done).map((i) => i.id)).toEqual(['problem', 'screenshot']);
+    expect(some.filter((i) => i.done).map((i) => i.id)).toEqual(['screenshot']);
     expect(buildChecklist({ ...GOOD }, true).every((i) => i.done)).toBe(true);
     expect(buildChecklist(empty, false).map((i) => i.id)).toEqual([
       'problem',
@@ -191,9 +192,9 @@ describe('2.2 live checklist', () => {
   });
 
   it('is rendered from the current values when the form comes back', () => {
-    const html = renderCaseForm({ csrfToken: 't', values: { ...empty, problem: 'x' } });
-    expect(html).toContain('1 of 3 required filled in');
-    expect(html).toContain('<li data-item="problem" class="done">');
+    const html = renderCaseForm({ csrfToken: 't', values: { ...empty, problem: GOOD.problem } });
+    expect(html).toContain('1 of 3 required details ready');
+    expect(html).toMatch(/<li data-item="problem" class="state-ok done">/);
   });
 
   it('the client script updates the same items (smoke check on its source)', () => {

@@ -5,6 +5,63 @@
 (function () {
   var MAX_BYTES = 5242880; // same as MAX_UPLOAD_BYTES in attachments.ts
 
+  // The checklist applies the server's screening rules (assessDetail in screening/rules.ts).
+  // The thresholds and filler answers are not copied here: the server renders them as data
+  // attributes (data-min-chars, data-min-words, data-filler), so rules.ts stays the one source
+  // of truth. These pure functions mirror assessDetail() and detailStatus() in case-form.ts;
+  // a test runs both on the same inputs and compares.
+  function normalise(text) {
+    return text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}/\s]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function assess(text, minChars, minWords, filler) {
+    var trimmed = text.trim();
+    var normal = normalise(trimmed);
+    var chars = trimmed.length;
+    var words =
+      normal === ''
+        ? 0
+        : normal.split(' ').filter(function (w) {
+            return w !== '';
+          }).length;
+    var state = 'ok';
+    if (chars === 0) state = 'empty';
+    else if (chars < minChars) state = 'short';
+    else if (filler.indexOf(normal) >= 0) state = 'filler';
+    else if (words < minWords) state = 'few_words';
+    return { state: state, chars: chars, words: words };
+  }
+
+  function statusText(a, minChars, minWords) {
+    if (a.state === 'empty') return 'Not filled in yet (at least ' + minChars + ' characters)';
+    if (a.state === 'short') {
+      return 'Needs a bit more detail (' + a.chars + ' of ' + minChars + ' characters)';
+    }
+    if (a.state === 'filler') return 'Reads as "no answer": please describe it';
+    if (a.state === 'few_words') {
+      return 'Needs a few more words (' + a.words + ' of ' + minWords + ' words)';
+    }
+    return 'Enough detail';
+  }
+
+  var FLAGGED_STATUS = 'Needs more detail: see the message under this field';
+
+  function progressText(done, required) {
+    return done + ' of ' + required + ' required details ready';
+  }
+
+  // For the parity test only; nothing else reads this.
+  window.TriagoChecklist = {
+    assess: assess,
+    statusText: statusText,
+    progressText: progressText,
+    FLAGGED_STATUS: FLAGGED_STATUS,
+  };
+
   // Sign out: POST /logout answers 204 (no page), so go to the login page ourselves.
   // Without JavaScript the form still posts and the session ends.
   var signout = document.querySelector('form[data-signout]');
@@ -44,33 +101,65 @@
   }
   focusSummary();
 
-  function isDone(el) {
-    if (el.type === 'file') return !!(el.files && el.files.length > 0);
-    return el.value.trim() !== '';
+  var minWords = Number(form.getAttribute('data-min-words'));
+  var filler = [];
+  try {
+    filler = JSON.parse(form.getAttribute('data-filler') || '[]');
+  } catch {
+    filler = [];
+  }
+
+  function setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  // Where one item stands. A text field the server blocked on the last submit (data-flagged)
+  // stays "not ready" while it is unchanged, even if the rules pass: the model may have asked
+  // a follow-up question. Once edited, the rules decide; the "Flagged" label stays as a record.
+  function judge(el, li) {
+    if (el.type === 'file') {
+      var chosen = !!(el.files && el.files.length > 0);
+      return {
+        state: chosen ? 'attached' : 'not_attached',
+        done: chosen,
+        status: chosen ? 'File chosen' : 'Not added (you can submit without it)',
+      };
+    }
+    var min = Number(el.getAttribute('data-min-chars'));
+    // Browsers send line breaks as CRLF, so count them the way the server will see them.
+    var a = assess(el.value.replace(/\r?\n/g, '\r\n'), min, minWords, filler);
+    var flaggedAsIs = li.getAttribute('data-flagged') === 'true' && el.value === el.defaultValue;
+    if (flaggedAsIs && a.state === 'ok') {
+      return { state: 'flagged', done: false, status: FLAGGED_STATUS };
+    }
+    return { state: a.state, done: a.state === 'ok', status: statusText(a, min, minWords) };
   }
 
   // Keep the progress text in step with progressText() in case-form.ts: only the required
-  // items (the three text fields) are counted; the screenshot is optional and shown apart.
+  // items (the three text fields) are counted; the screenshot is recommended and shown apart.
   function update() {
     var done = 0;
     var required = 0;
     var inputs = form.querySelectorAll('[data-checklist]');
     for (var i = 0; i < inputs.length; i++) {
-      var ok = isDone(inputs[i]);
       var li = document.querySelector(
         '[data-item="' + inputs[i].getAttribute('data-checklist') + '"]',
       );
-      if (li) {
-        li.classList.toggle('done', ok);
-        var sr = li.querySelector('.visually-hidden');
-        if (sr) sr.textContent = ok ? ' (done)' : ' (not yet)';
-      }
+      if (!li) continue;
+      var r = judge(inputs[i], li);
+      var classes = ['state-' + r.state.replace(/_/g, '-')];
+      if (r.done) classes.push('done');
+      if (li.getAttribute('data-flagged') === 'true') classes.push('flagged');
+      var className = classes.join(' ');
+      if (li.className !== className) li.className = className;
+      setText(li.querySelector('.item-status'), r.status);
       if (inputs[i].type !== 'file') {
         required++;
-        if (ok) done++;
+        if (r.done) done++;
       }
     }
-    progress.textContent = done + ' of ' + required + ' required filled in';
+    // Only when it changes, so screen readers are not told the same thing on every key.
+    setText(progress, progressText(done, required));
   }
 
   form.addEventListener('input', update);
