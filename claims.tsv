@@ -9,3 +9,7 @@ video2	A	site/video/**	2026-12-03T07:26:06Z
 8.1	B	tests/security/1.8-csrf-app.test.ts	2026-12-03T07:49:35Z
 8.1	B	tests/selfhelp	2026-12-03T07:49:35Z
 8.1	B	tests/db/8.1-self-help.test.ts	2026-12-03T07:49:35Z
+dash-link	A	src/modules/cases/views/case-list.ts	2026-12-03T07:54:50Z
+dash-link	A	src/modules/cases/views/case-detail.ts	2026-12-03T07:54:50Z
+dash-link	A	src/modules/cases/list-routes.ts	2026-12-03T07:54:50Z
+dash-link	A	tests/permissions/dash-link-*.test.ts	2026-12-03T07:54:50Z
