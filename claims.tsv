@@ -7,3 +7,5 @@
 2.4	B	tests/cases/2.4-validation.test.ts	2026-12-03T06:04:20Z
 2.4	B	tests/cases/2.2-case-form.test.ts	2026-12-03T06:04:20Z
 2.4	B	tests/cases/2.3-wire-uploads.test.ts	2026-12-03T06:04:20Z
+login-page	A	src/modules/users	2026-12-03T06:05:09Z
+login-page	A	tests/security/login-page.test.ts	2026-12-03T06:05:09Z
