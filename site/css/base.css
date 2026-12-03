@@ -1,0 +1,301 @@
+/*
+ * Triago design foundation: tokens, reset, typography, layout helpers.
+ * Served from our own origin (CSP: no inline style, no external hosts). See docs/BRAND.md.
+ * Every colour pair used for text has been checked for WCAG AA (4.5:1; 3:1 for large text
+ * and for borders of form controls). Dark mode follows the visitor's system setting.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text */
+  --bg: #f4f6f5;
+  --card: #ffffff;
+  --sunken: #e8edeb;
+  --fg: #14201f;
+  --muted: #475756;
+  --line: #d3dad7;
+  --line-strong: #6f7f7d; /* borders of inputs: 4.2:1 on white */
+
+  /* Brand: signal teal, with amber as the single "flagged" accent */
+  --accent: #0b6b6f;
+  --accent-hover: #08585b;
+  --on-accent: #ffffff;
+  --signal: #d98e04; /* decorative only (logo dot, markers), never text */
+
+  /* Meaning */
+  --ok: #14603a;
+  --ok-bg: #ddf2e6;
+  --err: #a3261e;
+  --err-bg: #fcebe9;
+  --warn: #7a4700;
+  --warn-bg: #fdf0d5;
+  --info: #0b4f8a;
+  --info-bg: #e3effa;
+
+  /* Focus ring: 3px, 3:1 against both page and card surfaces */
+  --focus: #0b6b6f;
+
+  /* Type */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --text-xs: 0.8125rem; /* 13 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-md: 1rem; /* 16: form controls never go below this, so phones do not zoom */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.375rem; /* 22 */
+  --text-2xl: 1.75rem; /* 28 */
+  --text-3xl: 2.25rem; /* 36 */
+  --leading: 1.5;
+  --leading-tight: 1.2;
+
+  /* Space: 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shape and size */
+  --radius-sm: 0.25rem;
+  --radius: 0.5rem;
+  --radius-pill: 999px;
+  --touch: 2.75rem; /* 44px minimum touch target */
+  --page-width: 64rem;
+  --shadow: 0 1px 2px rgb(20 32 31 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1718;
+    --card: #162223;
+    --sunken: #1d2e2f;
+    --fg: #e8f0ee;
+    --muted: #a7b9b6;
+    --line: #2b3c3d;
+    --line-strong: #7c8f8c;
+
+    --accent: #4cc2c6;
+    --accent-hover: #76d3d6;
+    --on-accent: #06282a;
+    --signal: #f5b72e;
+
+    --ok: #7dd6a0;
+    --ok-bg: #13291d;
+    --err: #ff9c93;
+    --err-bg: #341715;
+    --warn: #f5c76b;
+    --warn-bg: #2e2410;
+    --info: #8cc4f5;
+    --info-bg: #142638;
+
+    --focus: #4cc2c6;
+    --shadow: none;
+  }
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* The hidden attribute must win over component display rules (.alert, .button ...). */
+[hidden] {
+  display: none !important;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+h2 {
+  font-size: var(--text-xl);
+}
+h3 {
+  font-size: var(--text-lg);
+}
+h4 {
+  font-size: var(--text-md);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+small,
+.text-sm {
+  font-size: var(--text-sm);
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+code,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: var(--space-5) 0;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Focus: one visible ring everywhere, keyboard only. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Layout helpers */
+.container {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+.stack-sm > * + * {
+  margin-top: var(--space-2);
+}
+.stack-lg > * + * {
+  margin-top: var(--space-6);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+@media (min-width: 48rem) {
+  .container {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
