@@ -65,6 +65,22 @@ describeWithDb('admin dashboard', () => {
         ],
       );
     }
+    // Six ratings on two suggestions: five thumbs up, one down (5.1 feedback, 5.2 figure).
+    const cases = (await t.db.query<{ id: string }>('SELECT id FROM cases LIMIT 2')).rows;
+    const raters = [t.users.level2.id, t.users.admin.id, l1];
+    for (const c of cases) {
+      const s = await t.db.query<{ id: string }>(
+        `INSERT INTO suggestions (case_id, body) VALUES ($1, 'ZEBRA-SUGGESTION-TEXT') RETURNING id`,
+        [c.id],
+      );
+      for (const p of raters) {
+        const down = c === cases[1] && p === l1;
+        await t.db.query(
+          `INSERT INTO feedback (suggestion_id, principal_id, rating, reason) VALUES ($1, $2, $3, $4)`,
+          [s.rows[0]!.id, p, down ? -1 : 1, 'ZEBRA-REASON-TEXT'],
+        );
+      }
+    }
     // Three screening checks, two passed. One was blocked (no case saved).
     for (const complete of [true, true, false]) {
       await t.db.query(
@@ -109,6 +125,35 @@ describeWithDb('admin dashboard', () => {
       value: '67%',
       note: '2 of 3 checks, blocked attempts included',
     });
+    expect(card(r.text, 'Suggestions rated helpful')).toEqual({
+      value: '83%',
+      note: '5 of 6 ratings were thumbs up',
+    });
+  });
+
+  it('uses the brand head and the shared header, with Dashboard as the current page', async () => {
+    const r = await fetchAs('admin');
+    const head = r.text.slice(0, r.text.indexOf('</head>'));
+    // BRAND_HEAD first, then the page's own stylesheet (docs/BRAND.md rule 3).
+    const order = [
+      '/static/brand/favicon.svg',
+      '/static/css/base.css',
+      '/static/css/components.css',
+      '/admin/assets/dashboard.css',
+    ].map((href) => head.indexOf(href));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(r.text).toContain('<a class="skip-link" href="#main">Skip to content</a>');
+    expect(r.text).toContain('<main id="main" class="page container dash">');
+    expect(r.text).toContain('<a href="/admin/dashboard" aria-current="page">Dashboard</a>');
+    expect(r.text).toContain('<a href="/cases">All cases</a>');
+    expect(r.text).toMatch(
+      /<form method="post" action="\/logout"[^>]*>\s*<input type="hidden" name="_csrf" value="[^"]+">/,
+    );
+    // Admin can read cases, so the shared Sign out script from the case pages is loaded.
+    expect(head).toContain('<script src="/cases/assets/page.js" defer></script>');
+    // Status names use the shared badges.
+    expect(r.text).toContain('<span class="status status-in_progress">In progress</span>');
   });
 
   it('charts the last 14 days (5 of the 6 cases fall inside) and lists who holds what', async () => {
@@ -129,11 +174,14 @@ describeWithDb('admin dashboard', () => {
   it('is aggregates only: no case text, no reporter email or name, no screenshot links', async () => {
     const r = await fetchAs('admin');
     for (const text of Object.values(SECRET)) expect(r.text).not.toContain(text);
+    expect(r.text).not.toMatch(/ZEBRA-(SUGGESTION|REASON)-TEXT/);
     expect(r.text).not.toContain(t.users.level1.email);
     expect(r.text).not.toContain(t.users.level1.id);
     expect(r.text).not.toContain('Level 1 (seed)');
-    expect(r.text).not.toMatch(/attachments|<img/);
-    expect(r.text).not.toMatch(/\bstyle=|<script|\son[a-z]+=/i);
+    // The only image is the logo in the shared header; the only script is our own file.
+    expect(r.text).not.toMatch(/attachments|<img(?! src="\/static\/brand\/logo\.svg")/);
+    expect(r.text).not.toMatch(/\bstyle=|<style|\son[a-z]+=/i);
+    expect(r.text).not.toMatch(/<script(?! src="\/cases\/assets\/page\.js" defer><\/script>)/);
     const csp = String(r.headers['content-security-policy']);
     expect(csp).toContain("style-src 'self'");
   });
@@ -149,6 +197,8 @@ describeWithDb('admin dashboard', () => {
     const css = await admin.request('GET', '/admin/assets/dashboard.css');
     expect(css.status).toBe(200);
     expect(css.headers['content-type']).toMatch(/text\/css/);
+    // Tokens only, so dark mode works: no hard-coded colours and no :root block of its own.
+    expect(css.text).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|:root/i);
   });
 
   it.each(['level1', 'level2'] as const)('%s gets 403 and no figures', async (who) => {

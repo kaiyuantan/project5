@@ -1,125 +1,34 @@
-/* Admin dashboard. A ledger on warm paper: figures first, one accent, no decoration. */
-:root {
-  --ink: #1f2a27;
-  --muted: #55605b;
-  --paper: #f3efe6;
-  --card: #fbf9f4;
-  --rule: #cfc8b8;
-  --accent: #14554f;
-  --new: #b8590c;
-  --progress: #2b5f9e;
-  --done: #2f7a4d;
-  --warn: #8f3b00;
-  --serif: ui-serif, Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+/*
+ * Admin dashboard: only what is specific to this page. Loaded after BRAND_HEAD (base.css,
+ * components.css), which provide the header, .page-title, .card, .button, .status, .table and
+ * .empty. Colours are tokens only, so dark mode follows the system setting. See docs/BRAND.md.
+ */
+
+.dash-section,
+.dash .hero {
+  margin-top: var(--space-5);
 }
 
-* {
-  box-sizing: border-box;
+.dash h2 {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
 }
 
-body {
-  margin: 0;
-  font:
-    1rem/1.5 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-}
-
-.page {
-  max-width: 62rem;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-a {
-  color: var(--accent);
-}
-
-a:focus-visible,
-summary:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--ink);
-}
-
-h1 {
-  margin: 0;
-  font: 700 2rem/1.1 var(--serif);
-}
-
-.sub {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-}
-
-h2 {
-  margin: 0 0 0.75rem;
-  font: 700 1.125rem/1.3 var(--serif);
-}
-
-section {
-  margin-top: 2rem;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border-radius: 0.25rem;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.button:hover {
-  background: #0d3f3a;
-}
-
-.button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* Headline: total and the status split */
-.hero {
-  margin-top: 1.5rem;
-}
-
+/* Headline: the total and the status split */
 .big {
-  margin: 0 0 0.75rem;
+  margin-bottom: var(--space-3);
   color: var(--muted);
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
 }
 
 .big-n {
   display: inline-block;
-  margin-right: 0.25rem;
-  color: var(--ink);
-  font: 700 3.5rem/1 var(--serif);
+  margin-right: var(--space-1);
+  color: var(--fg);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -127,31 +36,31 @@ section {
   display: block;
   width: 100%;
   height: 1.25rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .track {
-  fill: var(--rule);
+  fill: var(--sunken);
 }
 
 .seg-new {
-  fill: var(--new);
+  fill: var(--warn);
 }
 
 .seg-in_progress {
-  fill: var(--progress);
+  fill: var(--info);
 }
 
 .seg-resolved {
-  fill: var(--done);
+  fill: var(--ok);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0.75rem 0 0;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
   padding: 0;
   list-style: none;
 }
@@ -159,69 +68,46 @@ section {
 .legend li {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-}
-
-.swatch {
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 0.125rem;
-}
-
-.swatch-new {
-  background: var(--new);
-}
-
-.swatch-in_progress {
-  background: var(--progress);
-}
-
-.swatch-resolved {
-  background: var(--done);
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-note {
-  margin: 0.5rem 0 0;
+  margin-top: var(--space-3);
   color: var(--muted);
 }
 
-/* Figures */
+/* Figures: one card each */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
 }
 
-.stat {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--rule);
-  border-radius: 0.25rem;
-  background: var(--card);
+.dash .stat {
+  border-left: 4px solid var(--line);
 }
 
-.stat-warn {
+.dash .stat-warn {
   border-left-color: var(--warn);
 }
 
-.stat-good {
-  border-left-color: var(--done);
+.dash .stat-good {
+  border-left-color: var(--ok);
 }
 
 .stat dt {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.stat dd {
-  margin: 0;
-}
-
 .stat dd:not(.note) {
-  margin: 0.15rem 0;
-  font: 700 2rem/1.15 var(--serif);
+  margin: var(--space-1) 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -231,24 +117,23 @@ section {
 
 .note {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
-/* Chart */
+/* Chart: 14 bars in inline SVG. SVG text scales with the chart, so the label size is set per
+   width to land near 13 to 15px on screen. */
 .chart {
-  display: block;
   width: 100%;
   max-width: 40rem;
-  height: auto;
 }
 
 .axis {
-  stroke: var(--ink);
+  stroke: var(--line-strong);
   stroke-width: 1;
 }
 
 .bar {
-  fill: #7d9a96;
+  fill: var(--line-strong);
 }
 
 .bar-today {
@@ -257,10 +142,9 @@ section {
 
 .val,
 .day {
-  fill: var(--ink);
-  font:
-    13px system-ui,
-    sans-serif;
+  fill: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -269,63 +153,87 @@ section {
 }
 
 .as-table {
-  margin-top: 0.5rem;
+  margin-top: var(--space-3);
 }
 
 .as-table summary {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--touch);
   color: var(--accent);
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* Tables */
-table {
-  width: 100%;
-  max-width: 40rem;
-  border-collapse: collapse;
-  background: var(--card);
+.as-table summary:hover {
+  color: var(--accent-hover);
 }
 
-th,
-td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
+.day-table {
+  width: 100%;
+  max-width: 24rem;
+  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-thead th {
-  border-bottom: 2px solid var(--ink);
-  color: var(--muted);
-  font-size: 0.875rem;
+.day-table th,
+.day-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
 }
 
-.load td {
+.day-table thead th {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.day-table tbody th {
+  font-weight: 400;
+}
+
+.day-table td,
+.day-table thead th:last-child {
   text-align: right;
 }
 
-.load thead th:not(:first-child) {
-  text-align: right;
+/* Workload: the shared .table, with the person's name as the row header */
+.load {
+  font-variant-numeric: tabular-nums;
 }
 
-.empty {
-  margin: 0;
-  color: var(--muted);
+.load tbody th {
+  color: var(--fg);
+  font-size: var(--text-md);
 }
 
-@media (max-width: 30rem) {
-  h1 {
-    font-size: 1.6rem;
-  }
-
-  .big-n {
-    font-size: 3rem;
-  }
-
-  .button {
+@media (max-width: 47.99rem) {
+  /* components.css stacks td cells on phones; the row header needs the same treatment */
+  .load tbody th {
+    display: block;
     width: 100%;
-    justify-content: center;
+    padding: var(--space-3) var(--space-4) var(--space-1);
+    border-bottom: 0;
+  }
+
+  .load td:first-of-type {
+    padding-top: var(--space-1);
+  }
+}
+
+@media (min-width: 48rem) {
+  .val,
+  .day {
+    font-size: 10px;
+  }
+
+  .load td,
+  .load thead th:not(:first-child) {
+    text-align: right;
+  }
+
+  .load tr:last-child th {
+    border-bottom: 0;
   }
 }
