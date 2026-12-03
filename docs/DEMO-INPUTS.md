@@ -230,10 +230,10 @@ console.log(redactPersonalData(text));
 Output seen:
 
 ```text
-The shared mailbox [EMAIL_1] no longer appears for Dana Example ([EMAIL_2]). Her laptop is on [IP_1] and she can be reached on [PHONE_1]. She pasted api_key=[SECRET_2]] and the card number [CARD_1].
+The shared mailbox [EMAIL_1] no longer appears for Dana Example ([EMAIL_2]). Her laptop is on [IP_1] and she can be reached on [PHONE_1]. She pasted api_key=[SECRET_1] and the card number [CARD_1].
 ```
 
-Two limits to mention if asked: the person's name (Dana Example) is not detected, and the key shows a stray `]` after its placeholder (cosmetic, the key itself is gone).
+One limit to mention if asked: the person's name (Dana Example) is not detected.
 
 ### 5. A prompt-injection attempt
 
@@ -361,7 +361,7 @@ Signed out of Edge (Settings > Profiles > Sign out) and closed it. Removed the o
 
 The note box accepts up to 5000 characters.
 
-**Do not promise that the note feeds the library.** `DEMO.md` says a resolved case's note "becomes a past case the next suggestion can learn from". Checked: nothing in the app does this yet. Resolved notes are stored on the case, and suggestions only search the 10 seeded cases (`documents` table). If asked, say: "the note is saved on the case; feeding it back into the library is the next step."
+**Do not promise that the note feeds the library.** Nothing in the app copies a resolved case into the suggestion library yet. Resolved notes are stored on the case, and suggestions only search the 10 seeded cases (`documents` table). If asked, say: "the note is saved on the case; feeding it back into the library is the next step."
 
 ### 9. Rating reasons
 

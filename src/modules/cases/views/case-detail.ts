@@ -74,7 +74,7 @@ function statusForm(view: CaseDetailView): string {
         </div>
         <div class="field">
           <label for="resolution">What fixed it</label>
-          <p class="hint" id="resolution-hint">Required when the status is Resolved. It helps with similar cases later.</p>
+          <p class="hint" id="resolution-hint">Required when the status is Resolved. It is saved on the case so anyone opening it can see what fixed it.</p>
           <textarea id="resolution" name="resolution" rows="4" aria-describedby="${describedBy}"${view.error ? ' aria-invalid="true"' : ''}>${escapeHtml(resolution)}</textarea>
         </div>
         ${assign}
