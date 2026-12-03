@@ -22,6 +22,13 @@ export function hashPassword(password: string): Promise<string> {
 }
 
 let dummyHash: Promise<string> | undefined;
+const getDummyHash = (): Promise<string> =>
+  (dummyHash ??= hashPassword(randomBytes(32).toString('base64url')));
+
+/** Call once at startup so the first unknown-email login is not slower than the rest. */
+export async function warmUpPasswordHash(): Promise<void> {
+  await getDummyHash();
+}
 
 /**
  * Checks a password against a stored hash. With `storedHash` undefined (unknown email) it
@@ -32,8 +39,7 @@ export async function verifyPassword(
   storedHash: string | undefined,
   password: string,
 ): Promise<boolean> {
-  dummyHash ??= hashPassword(randomBytes(32).toString('base64url'));
-  const target = storedHash ?? (await dummyHash);
+  const target = storedHash ?? (await getDummyHash());
   let ok: boolean;
   try {
     ok = await argon2.verify(target, password);
