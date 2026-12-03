@@ -106,7 +106,7 @@ describe('2.3 wiring: screenshot upload on the case form', () => {
   it('saves the case, then hands the verified file to the screenshot saver', async () => {
     const res = await postMultipart({ bytes: PNG, name: '../../evil.png', type: 'image/png' });
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`/cases/new?saved=${ID}`);
+    expect(res.headers.get('location')).toBe(`/cases/${ID}`);
     expect(savedCases).toHaveLength(1);
     expect(savedCases[0]?.problem).toBe('Printer on floor two shows offline for the whole team');
     expect(savedShots).toHaveLength(1);
