@@ -65,8 +65,8 @@
 ## Phase 4: RAG with full-text search (B, with A on permissions)
 - [x] 4.2 Tables: documents, suggestions (copy the SQL from `docs/SCHEMA.md`); load the seed cases; Postgres full-text index; require "what fixed it" when a case is closed
 - [x] 4.3 Retrieve the top 5 similar cases with full-text search above a relevance cutoff
-- [ ] 4.4 Generate next steps with citations of the cases used, or "no good match"
-- [ ] 4.5 Suggestion panel on the Level 2 case page; Level 1 never sees it
+- [x] 4.4 Generate next steps with citations of the cases used, or "no good match"
+- [x] 4.5 Suggestion panel on the Level 2 case page; Level 1 never sees it
 - [x] 4.6 (A) Tests: suggestions and search never leak other people's cases to Level 1; redact personal data before sending text to the LLM
 
 ## Phase 5: Ratings (A)
