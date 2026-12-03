@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Triago: log it once, triage it fast</title>
+    <meta
+      name="description"
+      content="Triago helps the Level 2 technical team start every case with the details in hand: Level 1 logs it once, Level 2 triages it without going back to the user."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/site.css" />
+    <script src="js/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="top" id="top">
+      <div class="top-inner">
+        <a class="logo" href="#top" aria-label="Triago, back to top">
+          <picture>
+            <source srcset="img/logo-on-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="img/logo.svg" width="136" height="34" alt="Triago" />
+          </picture>
+        </a>
+        <nav class="top-nav" aria-label="Page sections">
+          <ul>
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#product">Product</a></li>
+            <li><a href="#impact">Impact</a></li>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#team">Team</a></li>
+          </ul>
+        </nav>
+        <a class="button top-cta" href="#demo">Watch the demo</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="kicker">
+              <span class="flag" aria-hidden="true"></span>For the Level 2 technical team
+            </p>
+            <h1 id="hero-title">Log it once.<br />Triage it fast.</h1>
+            <p class="lead">
+              Cases reach Level 2 by phone, email and face to face, often with no context and no
+              record of what was tried. Triago makes Level 1 capture four details before a case is
+              logged, so Level 2 can start work without going back to the user.
+            </p>
+            <div class="cluster hero-actions">
+              <a class="button" href="#demo">Watch the demo</a>
+              <a class="button secondary" href="#how">See how it works</a>
+            </div>
+          </div>
+
+          <!-- Animated product moment: a thin case is blocked, then completed, then handed over. -->
+          <div
+            class="stage"
+            role="img"
+            aria-label="Animation: a case is blocked until all four details are filled in, then it moves into the Level 2 queue as ready for triage."
+          >
+            <div class="stage-inner" aria-hidden="true">
+              <div class="stage-queue">
+                <span class="chip">TRG-0139</span>
+                <span class="chip">TRG-0140</span>
+                <span class="chip chip-flag">TRG-0141</span>
+                <span class="chip chip-new">TRG-0142</span>
+              </div>
+              <div class="stage-stem"></div>
+              <div class="stage-card">
+                <div class="stage-card-head">
+                  <span class="mono">TRG-0142</span>
+                  <span class="swap">
+                    <span class="status status-new swap-a">Blocked: 3 of 4</span>
+                    <span class="status status-resolved swap-b">Ready for triage</span>
+                  </span>
+                </div>
+                <ul class="checks">
+                  <li class="chk chk-1"><i></i>Problem</li>
+                  <li class="chk chk-2"><i></i>Screenshot</li>
+                  <li class="chk chk-3"><i></i>What happened recently</li>
+                  <li class="chk chk-4"><i></i>What was tried</li>
+                </ul>
+                <div class="stage-foot">
+                  <span class="swap swap-btn">
+                    <span class="fake-btn fake-btn-off swap-a">Log case</span>
+                    <span class="fake-btn swap-b">Handed to Level 2</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Problem -->
+      <section class="section" id="problem" aria-labelledby="problem-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2 id="problem-title">A case that arrives thin costs days, not minutes</h2>
+            <p class="lead">
+              Some cases take up to a week to get the full details. None of it is logged, so the
+              team cannot show management how many cases it handles or the manpower they need.
+            </p>
+          </div>
+
+          <div class="timeline reveal" role="group" aria-labelledby="tl-title">
+            <h3 id="tl-title" class="tl-title">One case, before and after</h3>
+            <p class="tl-note">An illustrative example drawn from the brief, not measured data.</p>
+
+            <div class="tl-row tl-before">
+              <p class="tl-label">
+                <strong>Today</strong><span>Back and forth until Level 2 can start</span>
+              </p>
+              <div class="tl-track">
+                <ol class="tl-days" aria-label="Days one to seven">
+                  <li>Day 1</li>
+                  <li>2</li>
+                  <li>3</li>
+                  <li>4</li>
+                  <li>5</li>
+                  <li>6</li>
+                  <li>7</li>
+                </ol>
+                <div class="tl-bar tl-bar-long"></div>
+                <ul class="tl-events">
+                  <li class="ev ev-1"><span>Arrives with one line</span></li>
+                  <li class="ev ev-2"><span>Email: what is the error?</span></li>
+                  <li class="ev ev-3"><span>Reply: screenshot</span></li>
+                  <li class="ev ev-4"><span>Email: what changed?</span></li>
+                  <li class="ev ev-5"><span>Email: what was tried?</span></li>
+                  <li class="ev ev-6"><span>Work starts</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="tl-row tl-after">
+              <p class="tl-label">
+                <strong>With Triago</strong><span>Four details before it is logged</span>
+              </p>
+              <div class="tl-track">
+                <div class="tl-bar tl-bar-short"></div>
+                <p class="tl-after-note">Logged complete on day 1. Level 2 starts work.</p>
+              </div>
+            </div>
+          </div>
+
+          <ul class="pains" role="list">
+            <li class="reveal">
+              <h3>Delay for the user</h3>
+              <p>Every question to the affected user is a wait before anyone diagnoses anything.</p>
+            </li>
+            <li class="reveal">
+              <h3>No case counts</h3>
+              <p>
+                Cases arrive by many channels and are not logged, so there is nothing to justify
+                manpower with.
+              </p>
+            </li>
+            <li class="reveal">
+              <h3>Chasing, not diagnosing</h3>
+              <p>The team spends more time collecting details than working out the fault.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section section-tint" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2 id="how-title">Three steps from a phone call to a triaged case</h2>
+          </div>
+          <ol class="steps" role="list">
+            <li class="step reveal">
+              <span class="step-n" aria-hidden="true">1</span>
+              <h3>Level 1 logs the case</h3>
+              <p>
+                Problem, screenshot, what happened recently, what was tried. A checklist shows what
+                is still missing, and the form will not submit until all four are there.
+              </p>
+              <ul class="mini-checks" aria-label="Example checklist">
+                <li class="ok">Problem</li>
+                <li class="ok">Screenshot</li>
+                <li class="ok">What happened recently</li>
+                <li class="miss">What was tried</li>
+              </ul>
+            </li>
+            <li class="step reveal">
+              <span class="step-n" aria-hidden="true">2</span>
+              <h3>Level 2 opens it and triages</h3>
+              <p>
+                The case shows all four details in one place. Level 2 sets the status and starts
+                work without emailing the user for what should have been captured.
+              </p>
+              <p class="step-tags">
+                <span class="status status-new">New</span>
+                <span class="status status-in_progress">In progress</span>
+                <span class="status status-resolved">Resolved</span>
+              </p>
+            </li>
+            <li class="step reveal">
+              <span class="step-n" aria-hidden="true">3</span>
+              <h3>Suggestions from similar cases</h3>
+              <p>
+                Similar resolved cases and articles are retrieved and turned into next steps, each
+                with a citation so Level 2 can check the source. Level 2 rates each suggestion.
+              </p>
+              <p class="step-cite">
+                <span class="mono">cites TRG-0087, KB-12</span><span class="tag">In progress</span>
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2 id="features-title">What it does for the team</h2>
+            <p class="lead">
+              Built to capture detail at the door and keep each person to what their job needs.
+            </p>
+          </div>
+          <ul class="features" role="list">
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M8 12h8" />
+              </svg>
+              <h3>Blocks thin cases</h3>
+              <p>
+                A case cannot be logged until the problem, screenshot, recent changes and attempts
+                are all filled in.
+              </p>
+            </li>
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                <circle cx="9" cy="10" r="1.6" />
+                <path d="M5 17l5-4.5 3.5 3L16 13l3 3.5" />
+              </svg>
+              <h3>Screenshots kept with the case</h3>
+              <p>Images are limited by type and size, and stored outside the web root.</p>
+            </li>
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" /></svg>
+              <h3>Case lists and status</h3>
+              <p>Every case is logged. Filter by New, In progress or Resolved, and count them.</p>
+            </li>
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 4h9l3 3v13H6z" />
+                <path d="M9 11h6M9 15h4" />
+              </svg>
+              <h3>Suggestions with citations <span class="tag">In progress</span></h3>
+              <p>
+                Next steps drawn from similar resolved cases and articles, each pointing at its
+                source.
+              </p>
+            </li>
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 11V5.5a1.5 1.5 0 013 0V10l5.6.9A2 2 0 0117.2 13l-.7 5.2a2 2 0 01-2 1.8H9a2 2 0 01-2-2z"
+                />
+              </svg>
+              <h3>Rating loop <span class="tag">In progress</span></h3>
+              <p>
+                Level 2 rates each suggestion. Ratings are stored for review, and never rewrite
+                prompts on their own.
+              </p>
+            </li>
+            <li class="feature reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 19V9M10 19V5M15 19v-7M20 19V8" />
+              </svg>
+              <h3>Admin dashboard</h3>
+              <p>
+                Case counts by status and by day, so the team can show management what it handles.
+                Aggregates only.
+              </p>
+            </li>
+          </ul>
+
+          <div class="security reveal">
+            <h3>Security that matches the data</h3>
+            <ul class="sec-list" role="list">
+              <li>
+                <strong>Permissions, not roles.</strong> Code asks whether someone may read a case.
+                Anything not allowed is denied.
+              </li>
+              <li>
+                <strong>Level 1 never sees other people's cases</strong>, including in search and in
+                suggestions. This is tested.
+              </li>
+              <li>
+                <strong>Personal data is redacted</strong> before case text is sent to a language
+                model.
+              </li>
+              <li>
+                <strong>Case text is treated as untrusted</strong> in every prompt. The model
+                returns a fixed shape and has no tools.
+              </li>
+              <li>
+                <strong>Strict CSP, argon2id passwords</strong>, server-side sessions, CSRF tokens
+                and rate limits.
+              </li>
+              <li><strong>Reports return counts only</strong>, never case text or screenshots.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Product UI -->
+      <section class="section section-tint" id="product" aria-labelledby="product-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2 id="product-title">The screens, with invented demo data</h2>
+            <p class="lead">
+              Redrawn in HTML and CSS to mirror the app. Every name, number and case here is made
+              up.
+            </p>
+          </div>
+
+          <div class="shots">
+            <!-- Screen 1: case form -->
+            <figure class="shot reveal">
+              <div class="win" aria-label="Demo of the new case form">
+                <div class="win-bar">
+                  <span class="dots" aria-hidden="true"></span><span>New case</span>
+                </div>
+                <div class="win-body">
+                  <div class="form-demo">
+                    <div class="fd-fields">
+                      <div class="fd-field">
+                        <span class="fd-label">Problem</span>
+                        <span class="fd-input"
+                          >Finance printer shows error E-402 and will not print</span
+                        >
+                      </div>
+                      <div class="fd-field">
+                        <span class="fd-label">Screenshot</span>
+                        <span class="fd-input fd-file">printer-error.png <em>212 KB</em></span>
+                      </div>
+                      <div class="fd-field fd-bad">
+                        <span class="fd-label">What happened recently</span>
+                        <span class="fd-input">Stopped</span>
+                        <span class="fd-err"
+                          >Add what changed before it stopped, such as an update or a move.</span
+                        >
+                      </div>
+                      <div class="fd-field">
+                        <span class="fd-label">What was tried</span>
+                        <span class="fd-input"
+                          >Restarted the printer and the PC, reseated the cable</span
+                        >
+                      </div>
+                    </div>
+                    <div class="fd-side">
+                      <p class="fd-side-title">Before you log it</p>
+                      <ul class="fd-list">
+                        <li class="ok">Problem</li>
+                        <li class="ok">Screenshot</li>
+                        <li class="miss">What happened recently</li>
+                        <li class="ok">What was tried</li>
+                      </ul>
+                      <span class="fake-btn fake-btn-off">Log case</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Level 1.</strong> The checklist names what is missing. The button stays off
+                until nothing is.
+              </figcaption>
+            </figure>
+
+            <!-- Screen 2: Level 2 case view -->
+            <figure class="shot reveal">
+              <div class="win" aria-label="Demo of the Level 2 case view">
+                <div class="win-bar">
+                  <span class="dots" aria-hidden="true"></span><span>Case TRG-0142</span>
+                </div>
+                <div class="win-body">
+                  <div class="case-demo">
+                    <div class="case-main">
+                      <div class="case-head">
+                        <h4>Finance printer error E-402</h4>
+                        <span class="status status-in_progress">In progress</span>
+                      </div>
+                      <dl class="kv">
+                        <div>
+                          <dt>Logged by</dt>
+                          <dd>Level 1, Mei</dd>
+                        </div>
+                        <div>
+                          <dt>Recently</dt>
+                          <dd>Driver update pushed on Monday night</dd>
+                        </div>
+                        <div>
+                          <dt>Tried</dt>
+                          <dd>Restart of printer and PC, cable reseated</dd>
+                        </div>
+                        <div>
+                          <dt>Screenshot</dt>
+                          <dd class="mono">printer-error.png</dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <aside class="suggest" aria-label="Demo suggestions panel">
+                      <p class="suggest-title">
+                        Suggested next steps <span class="tag">In progress</span>
+                      </p>
+                      <ol class="sug-list">
+                        <li>
+                          <p>
+                            Roll back the print driver to the previous version, then test one page.
+                          </p>
+                          <p class="cite">
+                            <span class="mono">TRG-0087</span> resolved, same error after a driver
+                            update
+                          </p>
+                        </li>
+                        <li>
+                          <p>Clear the print spooler and restart the service.</p>
+                          <p class="cite">
+                            <span class="mono">KB-12</span> article, spooler stuck after update
+                          </p>
+                        </li>
+                      </ol>
+                      <div class="rate" role="group" aria-label="Rate these suggestions (demo)">
+                        <button type="button" class="rate-btn" aria-pressed="false">Helpful</button>
+                        <button type="button" class="rate-btn" aria-pressed="false">
+                          Not helpful
+                        </button>
+                      </div>
+                    </aside>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Level 2.</strong> All four details on one page, with suggestions that cite
+                their source. Try the rating buttons.
+              </figcaption>
+            </figure>
+
+            <!-- Screen 3: dashboard -->
+            <figure class="shot shot-wide reveal">
+              <div class="win" aria-label="Demo of the admin dashboard">
+                <div class="win-bar">
+                  <span class="dots" aria-hidden="true"></span><span>Dashboard</span>
+                </div>
+                <div class="win-body">
+                  <div class="dash">
+                    <ul class="tiles" role="list">
+                      <li>
+                        <span class="tile-n">38</span><span class="tile-l">Cases in 14 days</span>
+                      </li>
+                      <li><span class="tile-n">9</span><span class="tile-l">New</span></li>
+                      <li><span class="tile-n">14</span><span class="tile-l">In progress</span></li>
+                      <li><span class="tile-n">15</span><span class="tile-l">Resolved</span></li>
+                    </ul>
+
+                    <div class="dash-block">
+                      <p class="dash-title">Status of all cases</p>
+                      <svg
+                        class="statusbar"
+                        viewBox="0 0 380 22"
+                        role="img"
+                        aria-label="Status split: 9 new, 14 in progress, 15 resolved"
+                      >
+                        <rect class="sb sb-new" x="0" y="0" width="90" height="22" rx="4" />
+                        <rect class="sb sb-prog" x="93" y="0" width="134" height="22" rx="4" />
+                        <rect class="sb sb-done" x="230" y="0" width="150" height="22" rx="4" />
+                      </svg>
+                      <ul class="legend" role="list">
+                        <li><i class="sw sb-new"></i>New 9</li>
+                        <li><i class="sw sb-prog"></i>In progress 14</li>
+                        <li><i class="sw sb-done"></i>Resolved 15</li>
+                      </ul>
+                    </div>
+
+                    <div class="dash-block">
+                      <p class="dash-title">Cases logged per day, last 14 days</p>
+                      <svg
+                        class="bars"
+                        viewBox="0 0 420 130"
+                        role="img"
+                        aria-label="Bar chart of cases logged per day over 14 days: 2, 3, 1, 4, 3, 0, 0, 3, 5, 4, 2, 6, 3, 2 (invented demo data)"
+                      >
+                        <line class="axis" x1="0" y1="110.5" x2="420" y2="110.5" />
+                        <g class="bar-g">
+                          <rect x="6" y="85" width="22" height="25" rx="3" />
+                          <rect x="36" y="72" width="22" height="38" rx="3" />
+                          <rect x="66" y="97" width="22" height="13" rx="3" />
+                          <rect x="96" y="60" width="22" height="50" rx="3" />
+                          <rect x="126" y="72" width="22" height="38" rx="3" />
+                          <rect x="156" y="107" width="22" height="3" rx="1.5" />
+                          <rect x="186" y="107" width="22" height="3" rx="1.5" />
+                          <rect x="216" y="72" width="22" height="38" rx="3" />
+                          <rect x="246" y="47" width="22" height="63" rx="3" />
+                          <rect x="276" y="60" width="22" height="50" rx="3" />
+                          <rect x="306" y="85" width="22" height="25" rx="3" />
+                          <rect x="336" y="35" width="22" height="75" rx="3" />
+                          <rect x="366" y="72" width="22" height="38" rx="3" />
+                          <rect x="396" y="85" width="22" height="25" rx="3" />
+                        </g>
+                        <text x="6" y="126" class="axis-t">14 days ago</text>
+                        <text x="418" y="126" class="axis-t" text-anchor="end">Today</text>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Admin.</strong> Counts only: the dashboard never shows case text or
+                screenshots.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Impact -->
+      <section class="section" id="impact" aria-labelledby="impact-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2 id="impact-title">What we are aiming for</h2>
+            <p class="lead">
+              These are targets and tests we have set, not results. Nothing here has been measured
+              yet.
+            </p>
+          </div>
+          <ul class="metrics" role="list">
+            <li class="metric reveal">
+              <p class="metric-n">Up to 1 week</p>
+              <p class="metric-l">
+                to get full details on some cases today, as the team reports it
+              </p>
+              <span class="tag tag-quiet">Starting point</span>
+            </li>
+            <li class="metric reveal">
+              <p class="metric-n">Under 3 emails</p>
+              <p class="metric-l">
+                average back and forth, the pass mark for our test with 3 people on the same case
+              </p>
+              <span class="tag tag-quiet">Target</span>
+            </li>
+            <li class="metric reveal">
+              <p class="metric-n">4 of 4</p>
+              <p class="metric-l">details present on every logged case, enforced by the form</p>
+              <span class="tag tag-quiet">By design</span>
+            </li>
+            <li class="metric reveal">
+              <p class="metric-n">Every case counted</p>
+              <p class="metric-l">so the team can show management the manpower these cases need</p>
+              <span class="tag tag-quiet">Goal</span>
+            </li>
+          </ul>
+          <p class="fine reveal">
+            Illustrative targets from the product brief. The riskiest bet, that missing details are
+            much of the week-long wait, has not been tested yet.
+          </p>
+        </div>
+      </section>
+
+      <!-- Demo video -->
+      <section class="section section-tint" id="demo" aria-labelledby="demo-title">
+        <div class="wrap wrap-narrow">
+          <div class="section-head reveal">
+            <h2 id="demo-title">See it in action</h2>
+            <p class="lead">A short walkthrough from the first call to a triaged case.</p>
+          </div>
+          <div class="video reveal">
+            <video controls preload="metadata" poster="img/poster.svg" width="1280" height="720">
+              <source src="media/triago-demo.mp4" type="video/mp4" />
+              Your browser cannot play this video. The file is media/triago-demo.mp4.
+            </video>
+            <div class="video-fallback" hidden>
+              <img src="img/mark.svg" width="40" height="40" alt="" />
+              <p><strong>The demo video is not in this folder yet.</strong></p>
+              <p>
+                Add it as <span class="mono">site/media/triago-demo.mp4</span> and reload this page.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team -->
+      <section class="section" id="team" aria-labelledby="team-title">
+        <div class="wrap team">
+          <div class="reveal">
+            <h2 id="team-title">Level 2 Technical Team</h2>
+            <p class="lead">
+              Built by the people who take the thin cases, in a 3-hour hackathon build. We know the
+              cost of chasing details, so we built the form we wanted Level 1 to fill in.
+            </p>
+          </div>
+          <div class="built reveal">
+            <div class="built-n">3 hours</div>
+            <p>
+              from the brief to a working app: intake, triage, case lists and the admin dashboard.
+              Suggestions and ratings are still being finished.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <picture>
+          <source srcset="img/logo-on-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="img/logo.svg" width="102" height="26" alt="Triago" />
+        </picture>
+        <p>Log it once. Triage it fast.</p>
+        <p class="fine">Made by the Level 2 Technical Team. A hackathon project.</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>
