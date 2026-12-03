@@ -59,8 +59,8 @@
 - [ ] 2.6 (A) Tests: Level 1 cannot open another person's case or its screenshot; script in case text is escaped
 
 ## Phase 3: AI screening (B)
-- [ ] 3.1 One LLM interface with a rule-based fallback; key only on the server
-- [ ] 3.2 Structured-output screening (complete, missing, follow-up questions); case text is treated as data, never instructions; basic tests for good, thin and injection cases
+- [x] 3.1 One LLM interface with a rule-based fallback; key only on the server
+- [x] 3.2 Structured-output screening (complete, missing, follow-up questions); case text is treated as data, never instructions; basic tests for good, thin and injection cases
 
 ## Phase 4: RAG with full-text search (B, with A on permissions)
 - [ ] 4.2 Tables: documents, suggestions (copy the SQL from `docs/SCHEMA.md`); load the seed cases; Postgres full-text index; require "what fixed it" when a case is closed
