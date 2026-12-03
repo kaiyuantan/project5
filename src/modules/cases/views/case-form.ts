@@ -1,11 +1,13 @@
 /**
  * The case form page, rendered as an escaped template string (no view engine yet).
- * TODO(2.7): wrap the body in src/views/layout.* once it exists; this file carries its own shell.
+ * The look comes from the brand foundation (BRAND_HEAD, see docs/BRAND.md); cases.css and
+ * case-checklist.css only add the form layout and the checklist.
  *
  * The page works without JavaScript (the checklist is rendered from the current values and
  * the form posts normally). `case-form.client.js` makes the checklist update as people type.
  * The CSP allows no inline script or style, so both live in files.
  */
+import { BRAND_HEAD } from '../../../views/brand.js';
 import { renderHeader } from '../../../views/page-header.js';
 import {
   assessDetail,
@@ -224,18 +226,25 @@ export function renderCaseForm(view: CaseFormView): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log a case - Triago</title>
+  ${BRAND_HEAD}
   <link rel="stylesheet" href="/cases/assets/cases.css">
   <link rel="stylesheet" href="/static/css/case-checklist.css">
   <script src="/cases/assets/case-form.client.js" defer></script>
 </head>
 <body>
   ${renderHeader({ csrfToken: view.csrfToken, canCreate: true, current: 'new' })}
-  <main class="case-page">
-    <h1>Log a case</h1>
+  <main id="main" class="page container">
+    <div class="page-title">
+      <div>
+        <h1>Log a case</h1>
+        <p>Describe it so Level 2 can act without coming back to you. The checklist shows what is still missing.</p>
+      </div>
+    </div>
+    <div class="stack">
     ${saved}
     ${summary}
     <div class="case-layout">
-      <form method="post" action="/cases" class="case-form" id="case-form" novalidate data-min-words="${MIN_WORDS}" data-filler="${escapeHtml(JSON.stringify(FILLER_ANSWERS))}">
+      <form method="post" action="/cases" class="card case-form form-stack" id="case-form" novalidate data-min-words="${MIN_WORDS}" data-filler="${escapeHtml(JSON.stringify(FILLER_ANSWERS))}">
         <input type="hidden" name="_csrf" value="${escapeHtml(view.csrfToken)}">
 ${textarea('problem', view)}
         <div class="field">
@@ -245,9 +254,9 @@ ${textarea('problem', view)}
         </div>
 ${textarea('recent_events', view)}
 ${textarea('what_was_tried', view)}
-        <button type="submit" class="primary">Submit case</button>
+        <button type="submit" class="button primary block">Submit case</button>
       </form>
-      <aside class="checklist" aria-labelledby="checklist-title">
+      <aside class="card checklist" aria-labelledby="checklist-title">
         <h2 id="checklist-title">Checklist</h2>
         <p class="progress" id="checklist-progress" role="status" aria-live="polite">${progressText(items)}</p>
         <ul id="checklist-items">
@@ -258,6 +267,7 @@ ${textarea('what_was_tried', view)}
           ${optional}
         </ul>
       </aside>
+    </div>
     </div>
   </main>
 </body>

@@ -1,53 +1,114 @@
-/* Suggestion panel on the Level 2 case page. Mobile first. */
-.suggestion-panel {
-  margin: 1.5rem 0;
-  padding: 1rem;
-  border: 1px solid #c9cfdb;
-  border-radius: 0.5rem;
-  background: #fff;
-  color: #1c2330;
+/*
+ * Suggestion panel on the Level 2 case page. Loaded after BRAND_HEAD (base.css, components.css),
+ * which provide the card, buttons, fields, alerts and empty state. Only the panel layout lives
+ * here, and colours are tokens only, so dark mode works. Mobile first.
+ */
+.suggestion-panel > * + * {
+  margin-top: var(--space-4);
 }
-.suggestion-panel h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.125rem;
+
+.suggestion-panel > h2 {
+  font-size: var(--text-lg);
 }
+
+.suggestion-helpfulness,
+.suggestion-note,
+.rating-status {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
 .suggestion-steps {
-  padding-left: 1.5rem;
+  padding-left: var(--space-5);
 }
+
+.suggestion-steps li + li {
+  margin-top: var(--space-2);
+}
+
 .suggestion-steps li {
-  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
 }
+
 .suggestion-cited {
-  margin: 1rem 0;
-  padding-left: 1.25rem;
-  color: #566074;
-  font-size: 0.9375rem;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  border-left: 3px solid var(--line-strong);
+  background: var(--sunken);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
-.suggestion-nomatch {
-  padding: 0.5rem 0.75rem;
-  border-left: 4px solid #8a5a00;
-  background: #fff6e0;
+
+.suggestion-cited li + li {
+  margin-top: var(--space-1);
+}
+
+/* Empty panel: one sentence and the button, centred by .empty. */
+.suggestion-empty p {
+  margin-bottom: var(--space-3);
+}
+
+/* Rating: question, optional reason, then the two buttons side by side. */
+.suggestion-rating-slot:empty {
+  display: none;
+}
+
+.suggestion-rating fieldset {
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.suggestion-rating legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-3);
+  padding: 0;
   font-weight: 600;
 }
-.suggestion-note {
-  color: #566074;
-  font-size: 0.875rem;
+
+.suggestion-rating .field {
+  clear: both;
+  max-width: 30rem;
 }
-.suggestion-button {
+
+.suggestion-rating input[type='text'] {
   min-height: 44px;
-  min-width: 44px;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: #1f5fd1;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
 }
-.suggestion-button:hover {
-  background: #184ba6;
+
+.rating-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
-.suggestion-button:focus-visible {
-  outline: 3px solid #1c2330;
-  outline-offset: 2px;
+
+/* The rating someone gave is shown pressed: filled, with a tick, and in words below. */
+.rating-buttons .button[aria-pressed='true'],
+.rating-buttons .button[aria-pressed='true']:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Decoration only: the empty alt text keeps screen readers from reading "check mark". */
+.rating-buttons .button[aria-pressed='true']::before {
+  content: '\2713';
+  content: '\2713' / '';
+}
+
+.rating-status {
+  margin-top: var(--space-2);
+}
+
+.suggestion-panel > .suggestion-form {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* On a phone the two rating buttons share the row instead of stacking. */
+.rating-buttons .button {
+  flex: 1 1 8rem;
+  max-width: 12rem;
 }

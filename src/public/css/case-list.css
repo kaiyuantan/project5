@@ -1,165 +1,44 @@
-/* Case list and detail pages. Mobile first: tables become stacked cards on narrow screens. */
-:root {
-  --fg: #1c2330;
-  --muted: #566074;
-  --bg: #f6f7f9;
-  --card: #fff;
-  --line: #c9cfdb;
-  --accent: #1f5fd1;
-  --ok: #1a7f4b;
-  --err: #b3261e;
-}
+/*
+ * Case list and case page. Loaded after BRAND_HEAD (base.css, components.css), which provide the
+ * header, page title, cards, buttons, fields, alerts, status badges, filters, the table (stacked
+ * cards below 48rem) and dl.meta. Only what is specific to these two pages lives here, and
+ * colours are tokens only, so dark mode works.
+ */
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font:
-    1rem/1.5 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: var(--fg);
-  background: var(--bg);
-}
-
-.case-page {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-a {
-  color: var(--accent);
-}
-
-a:focus-visible,
-button:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.case-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
-}
-
-.button,
-button.primary {
-  display: inline-block;
-  min-height: 2.75rem;
-  padding: 0.6rem 1rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(--accent);
-  color: #fff;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
+/* List */
 .case-count {
   color: var(--muted);
-  margin: 0 0 1rem;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
+.case-filters {
+  margin-bottom: var(--space-4);
 }
 
-.filters a {
-  display: inline-block;
-  padding: 0.4rem 0.75rem;
+.read-only-note {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--card);
-  text-decoration: none;
 }
 
-.filters a[aria-current='true'] {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: #fff;
+/* Below 48rem each row is its own card on the page background. */
+@media (max-width: 47.99rem) {
+  .case-table {
+    background: none;
+  }
+
+  .case-table tr {
+    background: var(--card);
+  }
 }
 
-.empty {
-  padding: 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-/* Table: stacked cards on a phone. */
-.case-table,
-.case-table tbody,
-.case-table tr,
-.case-table td {
-  display: block;
-  width: 100%;
-}
-
-.case-table thead {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.case-table tr {
-  margin-bottom: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-.case-table td {
-  padding: 0.25rem 0;
-  overflow-wrap: anywhere;
-}
-
-.case-table td::before {
-  content: attr(data-label) ': ';
-  font-weight: 600;
-  color: var(--muted);
-}
-
-/* A status pill is one line whatever the column width: it never wraps or turns into an oval. */
-.status {
+/* The problem link is a 44px target. */
+.case-table td a,
+.screenshot-link {
   display: inline-flex;
   align-items: center;
-  width: max-content;
-  padding: 0.125rem 0.625rem;
-  border-radius: 999px;
-  border: 1px solid currentcolor;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-  vertical-align: middle;
+  min-height: 2.75rem;
 }
 
 /* Dates such as "3 Dec 2026, 07:43 UTC" stay on one line. */
@@ -168,172 +47,16 @@ button.primary {
   white-space: nowrap;
 }
 
-.status-new {
-  color: #8a4b00;
-}
-
-.status-in_progress {
-  color: var(--accent);
-}
-
-.status-resolved {
-  color: var(--ok);
-}
-
-/* Detail */
-.meta {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-.meta dt {
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.meta dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.detail-block {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-.detail-block h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-}
-
-.prose {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.screenshot {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: 0.25rem;
-}
-
-.hint {
-  margin: 0 0 0.5rem;
-  color: var(--muted);
-}
-
-.notice {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--ok);
-  border-radius: 0.375rem;
-  color: var(--ok);
-  background: var(--card);
-}
-
-.error {
-  margin: 0 0 0.75rem;
-  color: var(--err);
-  font-weight: 600;
-}
-
-.field {
-  margin-bottom: 1rem;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-.field.check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.field.check label {
-  margin: 0;
-  font-weight: 400;
-}
-
-.field.check input {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-select,
-textarea {
-  width: 100%;
-  padding: 0.5rem;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-  background: #fff;
-}
-
-/* A real table from 48rem (the brand breakpoint). Below that five columns do not fit, so the
-   rows stay stacked cards: no horizontal scrolling and no squeezed columns. */
+/* A real table from 48rem (the brand breakpoint). Headers ("Assigned to") stay on one line;
+   names wrap only between words, so the Problem column takes the spare width. */
 @media (min-width: 48rem) {
-  .case-table {
-    display: table;
-    border-collapse: collapse;
-    background: var(--card);
-    border: 1px solid var(--line);
-  }
-
-  .case-table thead {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-    display: table-header-group;
-  }
-
-  .case-table tbody {
-    display: table-row-group;
-  }
-
-  .case-table tr {
-    display: table-row;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .case-table th,
-  .case-table td {
-    display: table-cell;
-    width: auto;
-    padding: 0.6rem 0.75rem;
-    text-align: left;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
-  }
-
-  /* Headers ("Assigned to") stay on one line; names wrap only between words, never mid-word,
-     so the Problem column takes the spare width. */
   .case-table th {
     white-space: nowrap;
   }
 
   .case-table td {
     overflow-wrap: break-word;
+    vertical-align: middle;
   }
 
   /* A long unbroken string in the problem (a path, a URL) may still break anywhere. */
@@ -341,102 +64,67 @@ textarea {
     overflow-wrap: anywhere;
   }
 
-  .case-table td::before {
-    content: none;
+  /* The problem is what people scan for: give it the most room. */
+  .case-table th:first-child {
+    width: 40%;
   }
 }
 
-/* Header shared by the signed-in pages (src/views/page-header.ts). */
-.site-header {
+/* Case page: short title, then the status badge under it. */
+.case-title {
+  margin-bottom: var(--space-5);
+}
+
+.case-title h1 {
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .case-title h1 {
+    font-size: var(--text-2xl);
+  }
+}
+
+.case-status {
+  margin-top: var(--space-2);
+}
+
+.detail-block > h2 {
+  font-size: var(--text-lg);
+}
+
+.prose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.screenshot {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+/* Status form */
+.status-form .field.check {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
-  padding: 0.5rem 1rem;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-}
-
-.site-header .brand {
-  font-weight: 700;
-  color: var(--fg);
-  text-decoration: none;
-}
-
-.site-header nav {
-  flex: 1 1 auto;
-}
-
-.site-header ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-header a[aria-current='page'] {
-  color: var(--fg);
-  font-weight: 600;
-}
-
-.site-header .signout {
-  margin: 0;
-}
-
-button.secondary {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  padding: 0.5rem 1rem;
-  font: inherit;
-  color: var(--accent);
-  background: var(--card);
-  border: 1px solid var(--accent);
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-/* Touch targets: every link, button and control is at least 44px high (and wide). */
-.site-header a,
-.filters a,
-.case-table td a,
-.button,
-.detail-block a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-}
-
-.filters a {
-  padding-block: 0.25rem;
-}
-
-select {
+  gap: var(--space-2);
   min-height: 2.75rem;
 }
 
-.field.check {
-  min-height: 2.75rem;
-}
-
-.field.check input {
+.status-form .field.check input {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  accent-color: var(--accent);
 }
 
-.field.check label {
+.status-form .field.check label {
   display: flex;
   align-items: center;
   flex: 1;
   min-height: 2.75rem;
-}
-
-.read-only-note {
-  padding: 0.5rem 0.75rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
+  font-weight: 400;
 }

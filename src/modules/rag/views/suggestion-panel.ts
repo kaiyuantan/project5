@@ -27,11 +27,14 @@ export function splitSteps(body: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-function form(opts: PanelOptions, label: string): string {
+/** "Get suggestions" is the main action of an empty panel; "Refresh" is a secondary one. */
+function form(opts: PanelOptions, label: string, look: 'primary' | 'secondary'): string {
   const action = `/suggestions/${encodeURIComponent(opts.caseId)}`;
+  const classes =
+    look === 'primary' ? 'button suggestion-button' : 'button secondary suggestion-button';
   return `<form method="post" action="${escapeHtml(action)}" class="suggestion-form">
       <input type="hidden" name="_csrf" value="${escapeHtml(opts.csrfToken)}">
-      <button type="submit" class="suggestion-button">${label}</button>
+      <button type="submit" class="${classes}">${label}</button>
     </form>`;
 }
 
@@ -46,15 +49,17 @@ export function renderSuggestionPanel(
 ): string {
   let content: string;
   if (!suggestion) {
-    content = `<p class="suggestion-empty">No suggestions yet for this case.</p>
-    ${form(opts, 'Get suggestions')}`;
+    content = `<div class="empty suggestion-empty">
+      <p>No suggestions yet for this case.</p>
+      ${form(opts, 'Get suggestions', 'primary')}
+    </div>`;
   } else {
     const steps = splitSteps(suggestion.body);
     const cited = suggestion.cited
       .map((d) => `<li>Based on: ${escapeHtml(d.title)}</li>`)
       .join('\n        ');
     const answer = suggestion.noGoodMatch
-      ? `<p class="suggestion-nomatch" role="status">No good match found in past cases.</p>`
+      ? `<p class="alert alert-warning suggestion-nomatch" role="status">No good match found in past cases.</p>`
       : '';
     const stepList =
       steps.length > 0
@@ -76,10 +81,11 @@ export function renderSuggestionPanel(
           })
         : ''
     }</div>
-    ${form(opts, 'Refresh suggestions')}`;
+    ${form(opts, 'Refresh suggestions', 'secondary')}`;
   }
-  return `<section class="suggestion-panel" aria-labelledby="suggestion-heading">
-    <link rel="stylesheet" href="/suggestions/assets/suggestions.css">
+  // The page links suggestions.css in its <head> (case-detail.ts), so the panel carries no
+  // stylesheet of its own.
+  return `<section class="card suggestion-panel" aria-labelledby="suggestion-heading">
     <h2 id="suggestion-heading">Suggested next steps</h2>
     ${opts.helpfulness ? renderHelpfulness(opts.helpfulness) : ''}
     ${content}

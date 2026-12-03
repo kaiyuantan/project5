@@ -238,7 +238,7 @@ describe('4.5 panel rendering', () => {
     const html = renderSuggestionPanel(suggestion(), opts);
     expect(html).not.toMatch(/<script|\sstyle=|\son\w+=/i);
     expect(html).toMatch(
-      /<button type="submit" class="suggestion-button">Refresh suggestions<\/button>/,
+      /<button type="submit" class="button secondary suggestion-button">Refresh suggestions<\/button>/,
     );
     expect(html).toContain('aria-labelledby="suggestion-heading"');
     const css = readFileSync(join(process.cwd(), 'src/public/css/suggestions.css'), 'utf8');

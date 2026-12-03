@@ -9,7 +9,7 @@ export interface RatingFormOptions {
 }
 
 function button(value: 'up' | 'down', label: string, pressed: boolean): string {
-  return `<button type="submit" name="rating" value="${value}" class="suggestion-button rating-${value}" aria-pressed="${pressed ? 'true' : 'false'}">${label}</button>`;
+  return `<button type="submit" name="rating" value="${value}" class="button secondary rating-${value}" aria-pressed="${pressed ? 'true' : 'false'}">${label}</button>`;
 }
 
 /**
@@ -28,10 +28,14 @@ export function renderRatingForm(opts: RatingFormOptions): string {
       <input type="hidden" name="_csrf" value="${escapeHtml(opts.csrfToken)}">
       <fieldset>
         <legend>Were these suggestions helpful?</legend>
-        <label for="${escapeHtml(fieldId)}">Reason (optional)</label>
-        <input type="text" id="${escapeHtml(fieldId)}" name="reason" maxlength="${MAX_REASON_CHARS}" value="${escapeHtml(current?.reason ?? '')}">
-        ${button('up', 'Thumbs up', current?.rating === 1)}
-        ${button('down', 'Thumbs down', current?.rating === -1)}
+        <div class="field">
+          <label for="${escapeHtml(fieldId)}">Reason (optional)</label>
+          <input type="text" id="${escapeHtml(fieldId)}" name="reason" maxlength="${MAX_REASON_CHARS}" value="${escapeHtml(current?.reason ?? '')}">
+        </div>
+        <div class="rating-buttons">
+          ${button('up', 'Thumbs up', current?.rating === 1)}
+          ${button('down', 'Thumbs down', current?.rating === -1)}
+        </div>
       </fieldset>
       ${status}
     </form>`;
