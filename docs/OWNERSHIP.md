@@ -10,6 +10,7 @@ Working in your own lane needs no permission, but you still **claim** the files 
 | **A** (accounts, security) | `src/auth/`, `src/permissions/`, `src/middleware/`, `src/config/`, `src/db/` (except seeds for B's modules), `src/modules/users/`, `src/modules/audit/`, `tests/permissions/`, `tests/security/`, `package.json`, `package-lock.json`, `Dockerfile`, `docker-compose.yml`, `src/app.ts`, `src/server.ts` |
 | **B** (cases, AI, UI) | `src/modules/cases/`, `src/modules/screening/`, `src/modules/rag/`, `src/modules/feedback/`, `src/modules/reports/`, `src/views/`, `src/public/`, `evals/`, `tests/screening/` |
 | **Humans only** | `CLAUDE.md`, `docs/PLAN.md`, `docs/WORKFLOW.md`, this file. Agents propose changes in their pull request description |
+| **Needs both people** | `docs/SCHEMA.md` (tables and permission names): change it only in a pull request the other person has approved before merge |
 
 ## 2. Shared files and how each is made conflict-free
 The best fix is to make a shared file unnecessary. Where that isn't possible, one rule applies.
@@ -56,7 +57,7 @@ Before you start a task, claim exactly these paths (add more only if needed, and
 ### Phase 2 (B)
 | Task | Writes | After |
 |---|---|---|
-| 2.1 tables | `src/db/migrations/*_2.1_*.sql` | 0.4 |
+| 2.1 tables | `src/db/migrations/*_2.1_*.sql` | 1.1 |
 | 2.2 case form | `src/modules/cases/index.ts`, `src/modules/cases/routes.ts`, `src/modules/cases/views/case-form.*`, `src/modules/cases/permissions.ts`, `src/public/css/cases.css` | 2.1, 1.4 |
 | 2.3 uploads | `src/modules/cases/attachments.ts`, `src/modules/cases/views/attachment-*`, `tests/security/2.3-*.test.ts` | 2.2 |
 | 2.4 validation and rule screening | `src/modules/cases/validation.ts`, `src/modules/screening/rules.ts`, `src/modules/screening/index.ts` | 2.2 |

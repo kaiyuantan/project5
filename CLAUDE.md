@@ -20,6 +20,12 @@ Node 22, Express, TypeScript, PostgreSQL (Docker locally), server-rendered pages
 - **No schema changes without a migration.** The app's database user cannot alter the schema. The audit log is append-only.
 - **Reports return aggregates only**, never case text or screenshots.
 
+## Database schema and permissions: follow `docs/SCHEMA.md` exactly
+- **Creating or changing a table, column, migration or seed?** Open `docs/SCHEMA.md` first and **copy its SQL**. Use its exact table names, column names, constraints and permission names. Do not invent tables, columns or permissions, and do not rename anything.
+- Migrations are created in the order listed there (1.1, then 2.1, then 4.2, then 5.1) because later tables point at earlier ones. Never edit a migration that is already merged.
+- If the schema really must change, edit `docs/SCHEMA.md` in the same pull request and get the other person to approve it before merging. Never let the code and `docs/SCHEMA.md` disagree.
+- The status line at the top of `docs/SCHEMA.md` says DRAFT until both people approve it (task 0.2). While it is DRAFT, say so before building on it.
+
 ## AI features (the "AI concepts" requirement)
 1. **RAG:** retrieve similar resolved cases and articles, then suggest next steps with citations. Needs a seed corpus (cold start).
 2. **LLM-as-judge evals:** `evals/` holds a golden set and a runner; run before changing prompts.
