@@ -44,7 +44,7 @@
 
 ## Phase 1: Accounts and permissions (A)
 - [x] 1.1 Tables: principals, users, roles, principal_roles, sessions (copy the SQL from `docs/SCHEMA.md`)
-- [ ] 1.2 Seed three users (Level 1, Level 2, admin) from `.env`
+- [x] 1.2 Seed three users (Level 1, Level 2, admin) from `.env`
 - [x] 1.3 Login and logout: argon2id, server-side sessions, secure cookies
 - [x] 1.4 `can()` check and an authorisation middleware; every route names its permission; deny by default
 - [x] 1.5 CSRF protection, helmet and CSP, rate limit on login, central error handler
