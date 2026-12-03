@@ -2,3 +2,5 @@
 4.2	B	src/db/migrations/20261203110000_4.2_rag_tables.sql	2026-12-03T06:31:56Z
 4.2	B	src/db/seeds/rag.ts	2026-12-03T06:31:56Z
 4.2	B	tests/db/4.2-rag-tables.test.ts	2026-12-03T06:31:56Z
+4.3	B	src/modules/rag/retrieve.ts	2026-12-03T06:32:01Z
+4.3	B	tests/rag/4.3-retrieve.test.ts	2026-12-03T06:32:01Z
