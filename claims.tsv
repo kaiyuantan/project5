@@ -3,6 +3,4 @@
 1.5	A	src/middleware/rate-limit.ts	2026-12-03T05:22:47Z
 1.5	A	src/middleware/errors.ts	2026-12-03T05:22:47Z
 1.5	A	tests/security/1.5-*.test.ts	2026-12-03T05:22:47Z
-1.1	A	src/db/migrations/*_1.1_*.sql	2026-12-03T05:22:56Z
-1.1	A	tests/db/1.1-identity.test.ts	2026-12-03T05:22:56Z
 0.5	B	src/db/seeds/rag.ts	2026-12-03T05:23:08Z
