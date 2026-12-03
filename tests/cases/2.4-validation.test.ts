@@ -127,7 +127,7 @@ describe('2.4 posting a case', () => {
   it('saves a detailed case with no screenshot, and records a complete screening', async () => {
     const res = await post(GOOD);
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`/cases/${ID}`);
+    expect(res.headers.get('location')).toBe(`/cases/${ID}?logged=1`);
     expect(saved).toHaveLength(1);
     expect(recorded).toEqual([{ createdBy: level1!.id, complete: true, caseId: ID }]);
   });

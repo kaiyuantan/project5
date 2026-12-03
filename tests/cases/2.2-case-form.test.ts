@@ -140,9 +140,9 @@ describe('2.2 the form page', () => {
     }
     expect(html).toContain('type="file" id="screenshot" name="screenshot"');
     expect(html).toContain('width=device-width, initial-scale=1');
-    expect(html).toContain('<a href="/cases">View my cases</a>');
+    expect(html).toContain('<a href="/cases">My cases</a>');
     expect(html.match(/<li data-item=/g)).toHaveLength(4);
-    expect(html).toContain('0 of 4 filled in');
+    expect(html).toContain('0 of 3 required filled in');
   });
 
   it('serves its CSS and script to level1', async () => {
@@ -192,7 +192,7 @@ describe('2.2 live checklist', () => {
 
   it('is rendered from the current values when the form comes back', () => {
     const html = renderCaseForm({ csrfToken: 't', values: { ...empty, problem: 'x' } });
-    expect(html).toContain('1 of 4 filled in');
+    expect(html).toContain('1 of 3 required filled in');
     expect(html).toContain('<li data-item="problem" class="done">');
   });
 
@@ -229,7 +229,7 @@ describe('2.2 posting a case', () => {
       as('level1', { cookie }),
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`/cases/${ID}`);
+    expect(res.headers.get('location')).toBe(`/cases/${ID}?logged=1`);
     expect(saved).toEqual([
       {
         createdBy: '00000000-0000-4000-8000-00000000000a',

@@ -11,9 +11,10 @@ import {
   attachmentDownloadHandler,
   readMultipartFile,
   saveScreenshot,
+  UploadError,
   type UploadedFile,
 } from './attachments.js';
-import { readValues, validateCase } from './validation.js';
+import { readValues, SCREENSHOT_MESSAGE, validateCase } from './validation.js';
 import { renderCaseForm, type CaseFormValues } from './views/case-form.js';
 import { recordScreening, screenCase, type ScreeningRecorder } from '../screening/index.js';
 
@@ -93,9 +94,31 @@ export function createCasesRouter(
     let body: unknown = req.body;
     let file: UploadedFile | undefined;
     if (req.is('multipart/form-data')) {
-      const parsed = await readMultipartFile(req);
-      body = parsed.fields;
-      file = parsed.file && parsed.file.bytes.length > 0 ? parsed.file : undefined;
+      try {
+        const parsed = await readMultipartFile(req);
+        body = parsed.fields;
+        file = parsed.file && parsed.file.bytes.length > 0 ? parsed.file : undefined;
+      } catch (err) {
+        if (!(err instanceof UploadError)) throw err;
+        // Too large or malformed: show the form with the message by the screenshot field,
+        // not raw JSON. The body was not read, so the typed text cannot be echoed back (the
+        // browser script checks the size first and keeps the text in that case).
+        res
+          .status(err.status === 413 ? 413 : 400)
+          .type('html')
+          .send(
+            renderCaseForm({
+              csrfToken: String(res.locals.csrfToken ?? ''),
+              values: EMPTY,
+              errors: {
+                screenshot: `${err.message}. Choose a smaller or different file, or leave it out.`,
+              },
+              summary: SCREENSHOT_MESSAGE,
+              summaryDetail: 'Your text could not be kept, so please fill the form in again.',
+            }),
+          );
+        return;
+      }
     }
     const values = readValues(body);
     const outcome = await screenCase(values);
@@ -112,6 +135,9 @@ export function createCasesRouter(
             values,
             errors: check.errors,
             ...(check.summary ? { summary: check.summary } : {}),
+            ...(check.summaryDetail ? { summaryDetail: check.summaryDetail } : {}),
+            // A valid file that came with a blocked case is not kept: ask for it again.
+            ...(file && !check.errors.screenshot ? { screenshotDropped: true } : {}),
           }),
         );
       return;
@@ -125,7 +151,7 @@ export function createCasesRouter(
     // The screenshot is optional; if one was sent it was already checked above.
     if (file) await saveShot(caseId, file);
     await record(principal.id, outcome, caseId);
-    res.redirect(303, `/cases/${caseId}`);
+    res.redirect(303, `/cases/${caseId}?logged=1`);
   });
 
   // Screenshots follow their case: Level 1 only their own, Level 2 all (checked in the handler).

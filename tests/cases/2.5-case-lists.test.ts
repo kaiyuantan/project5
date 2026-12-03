@@ -73,7 +73,14 @@ const fake: CaseQueries = {
     const rows = scoped
       .filter((c) => !options.status || c.status === options.status)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((c) => ({ id: c.id, problem: c.problem, status: c.status, createdAt: c.createdAt }));
+      .map((c) => ({
+        id: c.id,
+        problem: c.problem,
+        status: c.status,
+        createdAt: c.createdAt,
+        createdByName: c.createdByName,
+        assignedToName: c.assignedToName,
+      }));
     return { rows, counts };
   },
   async get(id) {
@@ -390,7 +397,7 @@ describe('2.5 escaping', () => {
       expect(page).not.toContain('"><script>');
       expect(page).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     }
-    expect(html).not.toMatch(/<script/i);
+    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i); // only the external script file
     expect(html).not.toMatch(/\sstyle=/i);
   });
 });
@@ -478,6 +485,9 @@ const dbUrl = process.env.TEST_DATABASE_URL;
     expect(mine.counts.new).toBe(2);
     const all = await q().list({});
     expect(all.rows.length).toBeGreaterThanOrEqual(3);
+    // Reporter and assignee come from principals.display_name.
+    expect(mine.rows[0]?.createdByName).toBe('Test A');
+    expect(mine.rows[0]?.assignedToName).toBeNull();
   });
 
   it('resolves with text, sets resolved_at, and clears it when reopened', async () => {
