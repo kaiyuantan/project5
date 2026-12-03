@@ -131,7 +131,11 @@ export function csrfProtection(options: CsrfOptions): RequestHandler {
   return (req, res, next) => {
     if (SAFE_METHODS.has(req.method)) {
       let token: string | undefined;
-      // Lazy: only pages that render a form get a token (and the pre-session cookie).
+      // Lazy on first read. Enumerable on purpose, so res.render() passes csrfToken to
+      // views: any rendered page therefore gets a token (and the pre-session cookie).
+      // Known limit: two parallel first visits without a cookie each get their own
+      // pre-session value and the later Set-Cookie wins, so the earlier tab's token
+      // fails once (reload fixes it). Accepted for now.
       Object.defineProperty(res.locals, 'csrfToken', {
         enumerable: true,
         configurable: true,

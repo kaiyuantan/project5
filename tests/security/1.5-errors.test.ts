@@ -149,4 +149,11 @@ describe('1.5 error handler logs usefully, without secrets', () => {
     );
     expect(redact('https://example.com/path')).toBe('https://example.com/path');
   });
+
+  it('redacts password=... pairs', () => {
+    expect(redact('host=db password=postgres user=app')).toBe(
+      'host=db password=[redacted] user=app',
+    );
+    expect(redact(`PWD = 'p w'; passwd="x y"`)).toBe('PWD = [redacted]; passwd=[redacted]');
+  });
 });

@@ -75,9 +75,10 @@ describe('1.5 rate limiter', () => {
     );
     expect((await call('a')).status).toBe(200);
     expect((await call('b')).status).toBe(200);
-    expect((await call('c')).status).toBe(200); // evicts "a", the oldest
-    expect((await call('c')).status).toBe(429);
-    expect((await call('a')).status).toBe(200);
+    expect((await call('c')).status).toBe(429); // full of live windows: refuse, never evict
+    expect((await call('a')).status).toBe(429); // "a" keeps its count
+    clock.advance(60_000);
+    expect((await call('c')).status).toBe(200); // expired windows are swept
   });
 
   it('rejects nonsense settings', () => {
