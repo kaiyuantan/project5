@@ -2,3 +2,9 @@ video2	A	site/media/**	2026-12-03T07:26:06Z
 video2	A	site/video/**	2026-12-03T07:26:06Z
 7.5	A	README.md	2026-12-03T07:27:41Z
 7.5	A	docs/DEMO.md	2026-12-03T07:27:41Z
+ui-status	A	src/public/css/components.css	2026-12-03T07:40:24Z
+ui-status	A	src/public/css/case-list.css	2026-12-03T07:40:24Z
+ui-status	A	src/public/css/cases.css	2026-12-03T07:40:24Z
+ui-status	A	src/modules/cases/views/case-list.ts	2026-12-03T07:40:24Z
+ui-status	A	src/modules/cases/views/case-detail.ts	2026-12-03T07:40:24Z
+ui-status	A	tests/cases/ui-status-badges.test.ts	2026-12-03T07:40:24Z
