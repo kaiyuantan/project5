@@ -34,39 +34,48 @@
   const SCENES = [
     { id: 'title', start: 0, dur: 6 },
     { id: 'problem', start: 6, dur: 15 },
-    { id: 'intake', start: 21, dur: 13 },
-    { id: 'triage', start: 34, dur: 12 },
-    { id: 'rag', start: 46, dur: 21 },
-    { id: 'panel', start: 67, dur: 9 },
-    { id: 'dashboard', start: 76, dur: 11 },
-    { id: 'close', start: 87, dur: 12 },
+    { id: 'intake', start: 21, dur: 12.5 },
+    { id: 'triage', start: 33.5, dur: 12 },
+    { id: 'rag', start: 45.5, dur: 17 },
+    { id: 'panel', start: 62.5, dur: 9 },
+    { id: 'dashboard', start: 71.5, dur: 11 },
+    { id: 'close', start: 82.5, dur: 10 },
   ];
-  const DURATION = 99;
+  const DURATION = 92.5;
 
-  // Burned-in captions (same story as SCRIPT.md). [start, end, text]
-  const CAPTIONS = [
-    [0.6, 5.2, 'Triago: log it once, triage it fast.'],
-    [6.9, 10.0, 'A case reaches Level 2 with no context.'],
-    [10.2, 14.6, 'So the team writes back, waits, and asks again. Some cases take up to a week.'],
-    [15.0, 20.4, 'And none of it is logged, so nothing gets counted.'],
-    [21.6, 26.8, 'Level 1 logs four details, checked as they type.'],
-    [27.0, 29.8, 'Too thin: the case is blocked.'],
-    [30.0, 33.6, 'Complete: it goes through.'],
-    [34.6, 39.8, 'Level 2 sees every logged case, filtered by status.'],
-    [40.0, 45.6, 'All four details in one place: no call back.'],
-    [46.6, 48.0, 'A new case arrives.'],
-    [48.2, 53.0, 'The app searches past resolved cases (Level 2 only).'],
-    [53.2, 55.8, 'Personal data is stripped out first.'],
-    [56.0, 60.5, 'The best matches go to the AI: case text is data, not instructions.'],
-    [60.7, 64.8, 'It writes next steps and cites its sources, or says no good match.'],
-    [65.0, 66.8, 'Ratings: coming.'],
-    [67.6, 73.4, 'The real suggestion panel, with the past cases it used.'],
-    [73.6, 75.8, 'Ratings are coming next.'],
-    [76.6, 81.5, 'Every case is logged, so the dashboard can count them.'],
-    [81.7, 86.6, 'Counts only, no case text. Demo data.'],
-    [87.6, 93.0, 'Working today: intake, triage, suggestions, dashboard.'],
-    [93.2, 98.6, 'Log it once. Triage it fast.'],
+  // Burned-in captions (same story as SCRIPT.md): [scene id, start, end (seconds into the scene), text]
+  const CAPTION_DEFS = [
+    ['title', 0.6, 5.2, 'Triago: log it once, triage it fast.'],
+    ['problem', 0.9, 4.0, 'A case reaches Level 2 with no context.'],
+    [
+      'problem',
+      4.2,
+      8.6,
+      'So the team writes back, waits, and asks again. Some cases take up to a week.',
+    ],
+    ['problem', 9.0, 14.4, 'And none of it is logged, so nothing gets counted.'],
+    ['intake', 0.6, 5.2, 'Level 1 logs the details, checked as they type.'],
+    ['intake', 5.6, 8.2, 'Too thin: the case is blocked.'],
+    ['intake', 8.6, 12.2, 'Complete: it goes through.'],
+    ['triage', 0.6, 5.6, 'Level 2 sees every logged case, filtered by status.'],
+    ['triage', 6.0, 11.6, 'All the details in one place: no call back.'],
+    ['rag', 0.6, 1.9, 'A new case arrives.'],
+    ['rag', 2.0, 4.8, 'The app searches past resolved cases (Level 2 only).'],
+    ['rag', 5.0, 7.2, 'Personal data is stripped out first.'],
+    ['rag', 7.4, 10.8, 'The best matches go to the AI: case text is data, not instructions.'],
+    ['rag', 11.0, 14.0, 'It writes next steps and cites its sources, or says no good match.'],
+    ['rag', 14.2, 16.8, 'Level 2 rates it, with a helpfulness figure.'],
+    ['panel', 0.6, 4.8, 'The real suggestion panel, with the past cases it used.'],
+    ['panel', 5.0, 8.6, 'Thumbs up or down, kept for review.'],
+    ['dashboard', 0.6, 5.2, 'Every case is logged, so the dashboard can count them.'],
+    ['dashboard', 5.4, 10.6, 'Counts only, no case text. Demo data.'],
+    ['close', 0.6, 5.2, 'Working today: intake, triage, suggestions, ratings, dashboard.'],
+    ['close', 5.4, 9.8, 'Log it once. Triage it fast.'],
   ];
+  const CAPTIONS = CAPTION_DEFS.map(([id, a, b, text]) => {
+    const sc = SCENES.find((x) => x.id === id);
+    return [sc.start + a, sc.start + b, text];
+  });
 
   // ---------- helpers ----------
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -148,7 +157,7 @@
     l2List: 'shots/l2-list-after.png',
     l2Detail: 'shots/l2-detail-full.png',
     dashboard: 'shots/dashboard-full.png',
-    suggestion: 'shots/suggestion.png',
+    suggestion: 'shots/l2-rated.png',
   };
   function load() {
     return Promise.all(
@@ -653,7 +662,7 @@
       });
     });
     // arrows between the five stages
-    const at = [0.4, 2.2, 7.0, 9.5, 14.2];
+    const at = [0.4, 1.9, 5.2, 7.4, 11.2];
     for (let k = 0; k < 4; k++) {
       const p = easeOut(prog(t, at[k + 1] - 0.5, at[k + 1] + 0.1));
       if (p <= 0) continue;
@@ -770,7 +779,7 @@
       text(ctx, 'case', tx, 131, { size: 11, weight: 700, color: C.fg, align: 'center' });
     });
     // Level 2 only
-    withAlpha(ctx, appear(t, 5.0, 0.5), () => {
+    withAlpha(ctx, appear(t, 4.0, 0.5), () => {
       const x = 60 + 242;
       fillRR(ctx, x, 418, 190, 48, 8, C.card, C.teal, 2);
       text(ctx, 'Level 2 only', x + 95, 440, {
@@ -786,16 +795,20 @@
       });
     });
     // ratings (coming)
-    withAlpha(ctx, appear(t, 17.8, 0.6), () => {
+    withAlpha(ctx, appear(t, 14.0, 0.6), () => {
       const x = 60 + 242 * 4;
-      fillRR(ctx, x - 150, 418, 340, 110, 10, C.card, C.signal, 2);
+      fillRR(ctx, x - 150, 418, 340, 150, 10, C.card, C.ok, 2);
       text(ctx, 'Level 2 rates it', x - 134, 448, { size: 18, weight: 700 });
-      chip(ctx, 'Coming', x + 100, 430, { size: 14 });
+      chip(ctx, 'Working today', x + 62, 430, { size: 14, bg: C.okBg, border: C.ok, color: C.ok });
       fillRR(ctx, x - 134, 462, 100, 32, 6, C.card, C.lineStrong, 1.5);
       text(ctx, 'Helpful', x - 84, 484, { size: 15, weight: 600, align: 'center' });
       fillRR(ctx, x - 26, 462, 120, 32, 6, C.card, C.lineStrong, 1.5);
       text(ctx, 'Not helpful', x + 34, 484, { size: 15, weight: 600, align: 'center' });
-      text(ctx, 'Kept for review. Never changes prompts by itself.', x - 134, 516, {
+      text(ctx, 'Shows "NN% helpful" once there are 5 ratings.', x - 134, 520, {
+        size: 13.5,
+        color: C.muted,
+      });
+      text(ctx, 'Kept for review. Never changes prompts by itself.', x - 134, 542, {
         size: 13.5,
         color: C.muted,
       });
@@ -814,9 +827,9 @@
 
   // ---- the real suggestion panel (output of the app's own code) ----
   function sPanel(ctx, t) {
-    sceneLabel(ctx, 'Suggestions: real output', t);
+    sceneLabel(ctx, 'Suggestions and ratings', t);
     withAlpha(ctx, appear(t, 0.3, 0.5), () => {
-      chip(ctx, 'Real output of the app code, demo case', 60, 78, {
+      chip(ctx, 'Real screen from the running app, demo case', 60, 78, {
         size: 15,
         bg: C.okBg,
         border: C.ok,
@@ -824,27 +837,27 @@
       });
     });
     const img = IMG.suggestion;
-    const sx = 32;
-    const sy = 72;
-    const sw = 936;
-    const sh = 396;
+    const sx = 144;
+    const sy = 0;
+    const sw = 992;
+    const sh = 585;
     const scl = 800 / sw;
     withAlpha(ctx, appear(t, 0.6, 0.6), () => {
       ctx.save();
-      rr(ctx, 60, 128, 800, sh * scl, 10);
+      rr(ctx, 60, 118, 800, sh * scl, 10);
       ctx.clip();
-      ctx.drawImage(img, sx, sy, sw, sh, 60, 128, 800, sh * scl);
+      ctx.drawImage(img, sx, sy, sw, sh, 60, 118, 800, sh * scl);
       ctx.restore();
     });
     const lines = [
       [1.8, 'Next steps come from similar resolved cases'],
       [3.4, 'The past cases used are listed underneath'],
-      [5.0, 'Ratings: coming next'],
+      [5.0, 'Level 2 rates them; a helpfulness figure appears after 5 ratings'],
     ];
     lines.forEach(([at, s], i) => {
       withAlpha(ctx, appear(t, at, 0.45), () => {
         const y = 190 + i * 76;
-        ctx.fillStyle = i === 2 ? C.signal : C.teal;
+        ctx.fillStyle = C.teal;
         ctx.fillRect(900, y - 22, 4, 52);
         para(ctx, s, 918, y, 300, { size: 18.5, lh: 23 });
       });
@@ -853,7 +866,7 @@
       ctx,
       'The model was unreachable in this capture, so the built-in rule-based fallback wrote these steps from the retrieved cases.',
       60,
-      606,
+      614,
       { size: 14, color: C.muted },
     );
   }
@@ -884,12 +897,13 @@
     const lx = W / 2 - colW - 20;
     const rx = W / 2 + 20;
     withAlpha(ctx, appear(t, 1.5, 0.6), () => {
-      fillRR(ctx, lx, 340, colW, 230, 10, C.card, C.ok, 2);
+      fillRR(ctx, lx, 340, colW, 250, 10, C.card, C.ok, 2);
       text(ctx, 'Working today', lx + 24, 376, { size: 20, weight: 700, color: C.ok });
       [
-        'Level 1 intake with a four-point check',
+        'Level 1 intake with a live checklist',
         'Level 2 case list and triage',
-        'Suggestions with citations (panel built)',
+        'Suggestions with citations',
+        'Ratings and a helpfulness figure',
         'Admin dashboard of case counts',
       ].forEach((s, i) => {
         ctx.fillStyle = C.ok;
@@ -900,9 +914,9 @@
       });
     });
     withAlpha(ctx, appear(t, 2.3, 0.6), () => {
-      fillRR(ctx, rx, 340, colW, 230, 10, C.card, C.signal, 2);
+      fillRR(ctx, rx, 340, colW, 250, 10, C.card, C.signal, 2);
       text(ctx, 'Coming', rx + 24, 376, { size: 20, weight: 700, color: C.warn });
-      ['Ratings on each suggestion', 'Measured time saved (not yet tested)'].forEach((s, i) => {
+      ['Measured time saved (not yet tested)'].forEach((s, i) => {
         ctx.fillStyle = C.signal;
         ctx.beginPath();
         ctx.arc(rx + 30, 411 + i * 36, 4, 0, Math.PI * 2);

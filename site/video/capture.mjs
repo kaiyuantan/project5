@@ -262,6 +262,25 @@ for (const href of ids) {
 }
 await l2.shot('l2-detail');
 await l2.shot('l2-detail-full', true);
+// Ask for suggestions (Level 2 only): real retrieval, redaction and model call (or the rule-based
+// fallback) in the local app, then rate them with the thumbs.
+const waitFor = async (sel) => {
+  for (let i = 0; i < 40; i++) {
+    await sleep(1500);
+    if (await l2.eval(`!!document.querySelector(${JSON.stringify(sel)})`)) return;
+  }
+};
+await l2.eval('document.querySelector("form.suggestion-form button").click()');
+await waitFor('.suggestion-steps, .suggestion-nomatch');
+await sleep(600);
+await l2.eval('document.querySelector(".suggestion-panel").scrollIntoView()');
+await sleep(300);
+await l2.shot('l2-suggest');
+await l2.eval("document.querySelector('button[name=rating]').click()");
+await sleep(2500);
+await l2.eval('document.querySelector(".suggestion-panel").scrollIntoView()');
+await sleep(300);
+await l2.shot('l2-rated');
 // Move some cases along so the dashboard has a spread
 const picks = ids.filter((h) => h !== vpn);
 for (const [i, href] of picks.slice(0, 8).entries()) {
