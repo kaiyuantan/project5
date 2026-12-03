@@ -23,6 +23,8 @@ export interface HeaderView {
   /** "All cases" for people who can read every case, else "My cases". */
   casesLabel: string;
   canCreate: boolean;
+  /** Shows the "Dashboard" link. Decided by can(principal, 'report:read'). */
+  canViewDashboard?: boolean;
 }
 
 /** The page frame shared by the list and detail pages: header with Sign out, then the body. */
@@ -83,6 +85,8 @@ export interface CaseListView {
   canCreate: boolean;
   /** Shows the read-only note when false. Decided by can(principal, 'case:update:status'). */
   canUpdateStatus: boolean;
+  /** Shows the "Dashboard" link in the header. Decided by can(principal, 'report:read'). */
+  canViewDashboard?: boolean;
   csrfToken: string;
 }
 
@@ -148,7 +152,12 @@ export function renderCaseList(view: CaseListView): string {
   return renderShell(
     heading,
     body,
-    { csrfToken: view.csrfToken, casesLabel: heading, canCreate: view.canCreate },
+    {
+      csrfToken: view.csrfToken,
+      casesLabel: heading,
+      canCreate: view.canCreate,
+      canViewDashboard: view.canViewDashboard ?? false,
+    },
     'cases',
   );
 }

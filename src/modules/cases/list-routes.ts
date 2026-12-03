@@ -74,6 +74,7 @@ export function createListRouter(
         filter: status,
         canCreate: can(principal, 'case:create'),
         canUpdateStatus: can(principal, 'case:update:status'),
+        canViewDashboard: can(principal, 'report:read'),
         csrfToken: String(res.locals.csrfToken ?? ''),
       }),
     );
@@ -101,6 +102,7 @@ export function createListRouter(
       canUpdateStatus: can(principal, 'case:update:status'),
       backLabel: can(principal, 'case:read:all') ? 'All cases' : 'My cases',
       canCreate: can(principal, 'case:create'),
+      canViewDashboard: can(principal, 'report:read'),
       viewerId: principal.id,
       ...extra,
     };

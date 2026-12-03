@@ -22,6 +22,8 @@ export interface CaseDetailView {
   /** Just logged by this person: shows a "Log another case" link (if they may create cases). */
   logged?: boolean | undefined;
   canCreate: boolean;
+  /** Shows the "Dashboard" link in the header. Decided by can(principal, 'report:read'). */
+  canViewDashboard?: boolean;
   /** Message and form values after a refused status change. */
   error?: string | undefined;
   draft?: { status: string; resolution: string } | undefined;
@@ -141,7 +143,12 @@ export function renderCaseDetail(view: CaseDetailView): string {
   return renderShell(
     excerpt(detail.problem, 40),
     body,
-    { csrfToken: view.csrfToken, casesLabel: view.backLabel, canCreate: view.canCreate },
+    {
+      csrfToken: view.csrfToken,
+      casesLabel: view.backLabel,
+      canCreate: view.canCreate,
+      canViewDashboard: view.canViewDashboard ?? false,
+    },
     undefined,
     view.suggestionPanel ? SUGGESTION_CSS : '',
   );
