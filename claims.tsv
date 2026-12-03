@@ -7,3 +7,4 @@
 1.3	A	src/auth	2026-12-03T05:32:26Z
 1.3	A	src/modules/users/index.ts	2026-12-03T05:32:26Z
 1.3	A	tests/security/1.3-*.test.ts	2026-12-03T05:32:26Z
+fix-db-tests	B	vitest.config.ts	2026-12-03T05:36:49Z
