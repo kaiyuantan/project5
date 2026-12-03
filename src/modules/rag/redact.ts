@@ -116,6 +116,9 @@ const RULES: readonly Rule[] = [
     // there. With `is`/`was` the value must look like a password, so "password was reset" stays.
     re: /\b(passwords?|passwd|pwd|passcode|passphrase|pin|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|auth[_ -]?token|access[_ -]?token|token)(\s*[:=]\s*|\s+(?:is|was)\s+)("[^"\n]{1,200}"|'[^'\n]{1,200}'|[^\s"',;]{1,200})/gi,
     apply: (_m, [label, sep, rawValue], ph) => {
+      // An earlier rule (API key format, Bearer) already replaced this value with a placeholder.
+      // Leave it: re-redacting would strip the placeholder's own `]` and re-append it twice.
+      if (/^(["']?)\[[A-Z]+_\d+\]\1[.,;:)\]]*$/.test(rawValue!)) return null;
       // Sentence punctuation after the value stays; `!` and `?` are often part of a password.
       const value = rawValue!.replace(/[.,;:)\]]+$/, '');
       if (value === '') return null;
