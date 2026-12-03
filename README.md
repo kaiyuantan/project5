@@ -239,3 +239,7 @@ and check [`scripts/bot-quota.sh`](scripts/bot-quota.sh) before filing.
 - Bot PRs are never merged by the agents. Review and merge them yourself.
 - `scripts/bot-quota.sh <agent-name>` needs an authenticated `gh` CLI.
 
+
+## License
+
+[MIT](LICENSE). The seed cases and all names, numbers and cases in the demo material are invented.

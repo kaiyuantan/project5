@@ -2,6 +2,7 @@
   "name": "triago",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Case intake for the Level 2 technical team",
   "type": "module",
   "engines": {
