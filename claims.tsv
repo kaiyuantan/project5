@@ -14,3 +14,11 @@ case-thumbs	A	src/modules/cases/list-routes.ts	2026-12-03T07:44:42Z
 case-thumbs	A	src/views/page-header.ts	2026-12-03T07:44:42Z
 case-thumbs	A	src/modules/users/index.ts	2026-12-03T07:44:42Z
 case-thumbs	A	tests/permissions/case-thumbs-admin-link.test.ts	2026-12-03T07:44:42Z
+checklist	A	src/modules/cases/views/case-form.ts	2026-12-03T07:44:50Z
+checklist	A	src/modules/cases/views/case-form.client.js	2026-12-03T07:44:50Z
+checklist	A	src/modules/screening/rules.ts	2026-12-03T07:44:50Z
+checklist	A	src/public/css/case-checklist.css	2026-12-03T07:44:50Z
+checklist	A	tests/cases/2.2-case-form.test.ts	2026-12-03T07:44:50Z
+checklist	A	tests/cases/ui-26-fixes.test.ts	2026-12-03T07:44:50Z
+checklist	A	tests/cases/checklist-accuracy.test.ts	2026-12-03T07:44:50Z
+checklist	A	docs/DEMO.md	2026-12-03T07:44:50Z
