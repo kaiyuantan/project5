@@ -22,11 +22,18 @@ import { renderCaseList } from './views/case-list.js';
 import { logger } from '../../config/logger.js';
 import { getLatestSuggestion } from '../rag/generate.js';
 import { getHelpfulness, helpfulnessFor, type HelpfulnessLookup } from '../reports/helpfulness.js';
+import { getMyRating, panelRatingFor, type CurrentRating } from '../feedback/ratings.js';
 import { renderSuggestionPanel } from '../rag/views/suggestion-panel.js';
 import type { PanelSuggestion } from '../rag/views/suggestion-types.js';
 
 /** Looks up the newest stored suggestion for a case. Swappable so tests need no database. */
 export type SuggestionLookup = (caseId: string) => Promise<PanelSuggestion | null>;
+
+/** Looks up this person's current rating of a suggestion (5.1). Swappable for tests. */
+export type RatingLookup = (
+  suggestionId: string,
+  principalId: string,
+) => Promise<CurrentRating | null>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_RESOLUTION_CHARS = 5000;
@@ -37,6 +44,7 @@ export function createListRouter(
   queries: CaseQueries = caseQueries,
   latestSuggestion: SuggestionLookup = (caseId) => getLatestSuggestion(caseId),
   helpfulness: HelpfulnessLookup = () => getHelpfulness(),
+  myRating: RatingLookup = (suggestionId, principalId) => getMyRating(suggestionId, principalId),
 ) {
   const router = secureRouter();
   const canRead = requireAnyPermission('case:read:own', 'case:read:all');
@@ -101,7 +109,8 @@ export function createListRouter(
   /**
    * The suggestion panel, for viewers with suggestion:read only (Level 2 and admin). Level 1
    * never gets it and the lookup is not even called. If the lookup fails the case page still
-   * works, without the panel.
+   * works, without the panel. The thumbs (5.1) show only for people with suggestion:rate
+   * (Level 2; admin reads suggestions but does not rate them), with their current rating.
    */
   async function suggestionPanel(
     principal: Principal,
@@ -115,9 +124,19 @@ export function createListRouter(
         latestSuggestion(caseId),
         helpfulnessFor(principal, helpfulness),
       ]);
+      // If only the rating lookup fails, the panel still shows, without the thumbs.
+      const rating = latest
+        ? await panelRatingFor(principal, latest.id, myRating).catch((err: unknown) => {
+            logger.warn('suggestion rating unavailable', {
+              reason: err instanceof Error ? err.name : 'unknown',
+            });
+            return undefined;
+          })
+        : undefined;
       return renderSuggestionPanel(latest, {
         csrfToken: String(csrfToken ?? ''),
         caseId,
+        rating,
         helpfulness: figure,
       });
     } catch (err) {
