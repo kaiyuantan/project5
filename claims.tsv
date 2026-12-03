@@ -1,7 +1,2 @@
-3.2	B	src/modules/screening/llm-screen.ts	2026-12-03T06:24:55Z
-3.2	B	src/modules/screening/index.ts	2026-12-03T06:24:55Z
-3.2	B	tests/screening/3.2-llm-screen.test.ts	2026-12-03T06:24:55Z
-3.2	B	tests/screening/2.4-rules.test.ts	2026-12-03T06:24:55Z
-3.2	B	tests/cases/2.4-validation.test.ts	2026-12-03T06:24:55Z
 3.2-setup	B	tests/setup.ts	2026-12-03T06:25:22Z
 2.6	A	tests/permissions/2.6-*.test.ts	2026-12-03T06:28:11Z
