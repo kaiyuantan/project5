@@ -16,3 +16,4 @@ login-page	A	tests/security/login-page.test.ts	2026-12-03T06:05:09Z
 2.5	B	src/public/css/case-list.css	2026-12-03T06:05:19Z
 2.5	B	src/modules/cases/index.ts	2026-12-03T06:05:19Z
 2.5	B	tests/cases/2.5-case-lists.test.ts	2026-12-03T06:05:19Z
+2.4-css	B	src/public/css/cases.css	2026-12-03T06:05:35Z
