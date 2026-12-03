@@ -1,6 +1,7 @@
 import { STATUS_CODES } from 'node:http';
 import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express';
 import { logger } from '../config/logger.js';
+import { BRAND_HEAD, logoImg } from '../views/brand.js';
 
 /** Throw this for errors that are safe to show to the user: its message is sent as-is. */
 export class HttpError extends Error {
@@ -18,7 +19,8 @@ const escapeHtml = (text: string): string =>
 
 /**
  * Browsers that ask for a page get a small HTML error page with a way out; API callers
- * get JSON. No inline style or script: the CSP only allows files from our own origin.
+ * get JSON. No inline style or script: the CSP only allows files from our own origin, so the
+ * look comes from the shared stylesheets in src/public (served by src/middleware/static.ts).
  */
 function sendError(req: Request, res: Response, status: number, message: string): void {
   if (req.accepts(['json', 'html']) !== 'html') {
@@ -32,8 +34,22 @@ function sendError(req: Request, res: Response, status: number, message: string)
     .send(
       `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${status} - Triago</title></head>
-<body><main><h1>${text}</h1><p><a href="/">Back to Triago</a></p></main></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${status} - Triago</title>
+${BRAND_HEAD}
+</head>
+<body>
+<main class="centered">
+<a class="brand-lockup" href="/">${logoImg()}</a>
+<div class="card stack">
+<p class="error-code">Error ${status}</p>
+<h1>${text}</h1>
+<p><a class="button" href="/">Back to Triago</a></p>
+</div>
+</main>
+</body>
 </html>
 `,
     );
