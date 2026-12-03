@@ -4,3 +4,5 @@
 1.5	A	src/middleware/errors.ts	2026-12-03T05:22:47Z
 1.5	A	tests/security/1.5-*.test.ts	2026-12-03T05:22:47Z
 0.5	B	src/db/seeds/rag.ts	2026-12-03T05:23:08Z
+deps-argon2	A	package.json	2026-12-03T05:30:39Z
+deps-argon2	A	package-lock.json	2026-12-03T05:30:39Z
