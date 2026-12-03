@@ -1,54 +1,12 @@
-body {
-  font-family: system-ui, sans-serif;
-  margin: 0;
-  background: #f6f7f9;
-  color: #1c2430;
+/* Sign-in page only. The shared look comes from /static/css/base.css and components.css. */
+.centered {
+  justify-content: center;
+  padding-bottom: 12vh;
 }
-main {
-  max-width: 22rem;
-  margin: 12vh auto;
-  padding: 0 1rem;
+.centered h1 {
+  font-size: var(--text-xl);
 }
-h1 {
-  font-size: 1.5rem;
-  margin: 0 0 1.25rem;
-}
-form {
-  display: grid;
-  gap: 0.5rem;
-  background: #fff;
-  padding: 1.25rem;
-  border: 1px solid #d9dde3;
-  border-radius: 6px;
-}
-label {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-input {
-  padding: 0.55rem 0.6rem;
-  border: 1px solid #b8bec8;
-  border-radius: 4px;
-  font: inherit;
-}
-button {
-  margin-top: 0.5rem;
-  padding: 0.6rem;
-  border: 0;
-  border-radius: 4px;
-  background: #1f5fbf;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-#error {
-  margin: 0;
-  color: #a4161a;
-  font-size: 0.9rem;
-}
-@media (max-width: 480px) {
-  main {
-    margin-top: 6vh;
-  }
+.tagline {
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
 }

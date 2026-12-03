@@ -1,0 +1,446 @@
+/*
+ * Triago shared components. Load after base.css. See docs/BRAND.md for the rules and
+ * docs/BRAND-MIGRATION.md for how existing pages adopt these class names.
+ * Class names deliberately match the ones the case pages already use
+ * (.field .hint .error .notice .status .empty .button .primary) so adoption is incremental.
+ */
+
+/* Page header: logo on the left, navigation and the signed-in person on the right */
+.site-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  min-height: 4rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  border-radius: var(--radius-sm);
+}
+.brand img {
+  height: 2rem;
+  width: auto;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav a,
+.site-nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-nav a:hover,
+.site-nav button:hover {
+  background: var(--sunken);
+  color: var(--fg);
+}
+.site-nav a[aria-current='page'] {
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+  border-radius: 0;
+}
+
+/* Page body */
+.page {
+  padding-block: var(--space-5) var(--space-7);
+}
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.page-title p {
+  color: var(--muted);
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  box-shadow: var(--shadow);
+}
+.card > h2,
+.card > h3 {
+  margin-bottom: var(--space-3);
+}
+@media (min-width: 48rem) {
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+/* Buttons. .button is the base; .primary / .secondary / .danger / .ghost pick the look.
+   Existing pages use <button class="primary">, so that works on its own. */
+.button,
+button.primary,
+button.secondary,
+button.danger,
+button.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.button:hover,
+button.primary:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.button.secondary,
+button.secondary {
+  background: var(--card);
+  color: var(--fg);
+  border-color: var(--line-strong);
+}
+.button.secondary:hover,
+button.secondary:hover {
+  background: var(--sunken);
+  color: var(--fg);
+}
+.button.danger,
+button.danger {
+  background: var(--err);
+  color: var(--card);
+}
+.button.ghost,
+button.ghost {
+  background: none;
+  color: var(--accent);
+}
+.button.ghost:hover,
+button.ghost:hover {
+  background: var(--sunken);
+  color: var(--accent-hover);
+}
+.button[disabled],
+button[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.button.block {
+  width: 100%;
+}
+
+/* Form fields: label, optional hint, control, optional error. Wire them with
+   aria-describedby; mark bad controls aria-invalid="true". */
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+.form-stack > * + * {
+  margin-top: var(--space-4);
+}
+.field label,
+.label {
+  font-weight: 600;
+}
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.field .error {
+  color: var(--err);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.input,
+.field input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden']),
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--fg);
+  font-size: var(--text-md);
+}
+.field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.field input[type='file'] {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.field [aria-invalid='true'] {
+  border-color: var(--err);
+  box-shadow: inset 3px 0 0 var(--err);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+/* Alerts: a coloured panel with a heavy left edge; the text says what happened, so meaning
+   never rests on colour alone. */
+.alert,
+.notice,
+.error-summary {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid currentcolor;
+  border-left-width: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
+  font-weight: 600;
+}
+.alert-success,
+.notice {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.alert-error,
+.error-summary {
+  background: var(--err-bg);
+  color: var(--err);
+}
+.alert-warning {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* Badges. Case status: new = amber, in progress = blue, resolved = green.
+   Each carries its label as text; the dot is decoration. */
+.badge,
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.125rem var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge::before,
+.status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.badge-new,
+.status-new {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.badge-in_progress,
+.status-in_progress {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.badge-resolved,
+.status-resolved {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+/* Filter pills (status filters, tabs) */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+.filters a:hover {
+  background: var(--sunken);
+}
+.filters a[aria-current='true'],
+.filters a[aria-current='page'] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+/* Tables: a real table from 48rem, stacked cards below.
+   Give each <td> data-label="Column name" for the stacked view. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+.table th {
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-weight: 600;
+}
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.table a {
+  font-weight: 600;
+}
+@media (max-width: 47.99rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tr {
+    margin-bottom: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .table td {
+    border-bottom: 0;
+    padding: var(--space-1) var(--space-4);
+  }
+  .table td::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .table td:first-child {
+    padding-top: var(--space-3);
+  }
+  .table td:last-child {
+    padding-bottom: var(--space-3);
+  }
+}
+@media (min-width: 48rem) {
+  .table {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+  }
+  .table tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+/* Key/value details (case metadata) */
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+}
+.meta dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.meta dd {
+  overflow-wrap: anywhere;
+}
+
+/* Empty states: say what is missing and what to do next */
+.empty {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: center;
+}
+.empty h2,
+.empty h3 {
+  margin-bottom: var(--space-1);
+}
+.empty p {
+  color: var(--muted);
+  margin-bottom: var(--space-4);
+}
+
+/* Centered single-card pages: sign in, errors */
+.centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+}
+.centered .brand-lockup {
+  display: inline-flex;
+  margin-bottom: var(--space-5);
+}
+.centered .brand-lockup img {
+  height: 2.5rem;
+  width: auto;
+}
+.centered .card {
+  width: 100%;
+  max-width: 26rem;
+}
+.error-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}

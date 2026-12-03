@@ -4,6 +4,7 @@ import { getConfig } from './config/index.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { securityHeaders } from './middleware/headers.js';
+import { staticAssets } from './middleware/static.js';
 import { registerModules } from './modules/register.js';
 
 /**
@@ -18,6 +19,8 @@ export async function createApp(): Promise<Express> {
   // Must match the number of proxies in front of the app, or rate limiting sees one client.
   app.set('trust proxy', config.TRUST_PROXY);
   app.use(securityHeaders());
+  // Public brand files: before body parsers and the session, so they never touch the database.
+  app.use('/static', staticAssets());
 
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
