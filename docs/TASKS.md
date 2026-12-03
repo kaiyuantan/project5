@@ -36,7 +36,7 @@
 ## In scope
 
 ## Phase 0: Decide and set up (Both)
-- [ ] 0.1 Decide: retrieval uses Postgres full-text search (no embeddings), run locally only, who holds the LLM key, and whether case text may go to an external LLM
+- [x] 0.1 Decide: retrieval uses Postgres full-text search (no embeddings), run locally only, who holds the LLM key, and whether case text may go to an external LLM
 - [ ] 0.2 Freeze the tables and the role-to-permission list: three roles (level1, level2, admin), permissions defined in code
 - [x] 0.3 Project skeleton: `package.json`, TypeScript, lint, formatter, test runner, `npm start`, `docker-compose.yml` for Postgres
 - [x] 0.4 Migrations tool and a first migration (done; separate database users for the app and for migrations are moved to the later list)

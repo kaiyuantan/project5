@@ -6,14 +6,14 @@
 | 1 | Language | TypeScript |
 | 2 | Database | PostgreSQL (Docker locally, managed when hosted) |
 | 3 | Frontend | Server-rendered pages, no framework |
-| 4 | LLM provider | Claude API behind one interface, rule-based fallback |
-| 5 | Embeddings | Undecided: external provider or local model. Needed before task C4 |
-| 6 | Sending case text to an external LLM | Unconfirmed: check it is allowed |
+| 4 | LLM provider | **Decided (0.1):** OpenAI-compatible gateway at `https://opencode.ai/inference/go/openai/v1`, model `deepseek-v4.1-flash` (reasoning effort low for screening; `hy4-flash` is the cheaper fallback), behind one interface with a rule-based fallback. Both people hold the key. Avoid the free `-contributor` models: they train on your data |
+| 5 | Embeddings | **Decided (0.1):** none in the 3-hour build; retrieval uses Postgres full-text search. Later: `text-embedding-3-small` or `qwen3-embedding-8b` are on the same gateway (task 4.1, after the hackathon) |
+| 6 | Sending case text to an external LLM | **Decided (0.1):** allowed for the hackathon, using a model with no training on data and zero data retention |
 | 7 | Seed corpus | Hand-written synthetic resolved cases, labelled as synthetic |
 | 8 | Level 2 sees all cases or only assigned | All cases (add teams table if this changes) |
 | 9 | Admins create custom roles | No, fixed roles at first |
 | 10 | Sign-in | Email and password; admin creates accounts; no public signup |
-| 11 | Hosting target and deadline | Undecided |
+| 11 | Hosting target and deadline | **Decided (0.1):** run locally only; 3-hour build |
 
 ## Roles and permissions
 Roles grant permissions; code checks permissions. `own` = records the user created, `all` = every record.
