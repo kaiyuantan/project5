@@ -97,7 +97,7 @@ Then run `npm run migrate`, `npm run seed` (safe to repeat; it never changes an 
 | `npm run check` | Typecheck, lint, format check and tests (run before every pull request) |
 | `npm test` | Tests only. Set `TEST_DATABASE_URL` to a throwaway database to include the migration tests |
 | `npm run migrate` | Apply new database migrations |
-| `npm run build` / `npm start` | Compile and run the production build |
+| `npm run build` / `npm start` | Compile (and copy static assets into `dist/`) and run the production build. Behind a load balancer set `TRUST_PROXY=1`, or every user shares one login rate limit |
 | `npm run format` | Auto-format the code |
 
 The project plan is in [`docs/PLAN.md`](docs/PLAN.md) and the task list is in [`docs/TASKS.md`](docs/TASKS.md).
