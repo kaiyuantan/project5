@@ -3,10 +3,12 @@ import { getConfig } from './config/index.js';
 import { loadEnvFile } from './config/load-env.js';
 import { logger } from './config/logger.js';
 import { closePool } from './db/client.js';
+import { verifyPermissionsAtStartup } from './middleware/authz.js';
 
 loadEnvFile();
 const config = getConfig();
 const app = await createApp();
+await verifyPermissionsAtStartup(); // refuse to boot on a broken or typo'd permission
 
 const server = app.listen(config.PORT, () => {
   logger.info('server started', { port: config.PORT, env: config.NODE_ENV });

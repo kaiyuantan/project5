@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Express, Router } from 'express';
 import { logger } from '../config/logger.js';
+import { isSecureRouter } from '../middleware/authz.js';
 
 /**
  * What a feature module's `index.ts` exports. Modules register themselves:
@@ -30,6 +31,11 @@ export async function registerModules(app: Express): Promise<string[]> {
     if (!existsSync(entry)) continue; // folder exists but the module isn't built yet
     const mod = (await import(pathToFileURL(entry).href)) as Partial<ModuleDefinition>;
     if (!mod.router) throw new Error(`Module "${name}" must export a router`);
+    if (!isSecureRouter(mod.router)) {
+      throw new Error(
+        `Module "${name}" must build its router with secureRouter() (src/middleware/authz.ts)`,
+      );
+    }
     const path = mod.mountPath ?? `/${name}`;
     app.use(path, mod.router);
     mounted.push(path);

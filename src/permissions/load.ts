@@ -39,6 +39,9 @@ export async function loadPrincipal(
 ): Promise<Principal | null> {
   if (typeof id !== 'string' || !UUID.test(id)) return null;
 
+  // Follow-up (not needed for the hackathon): this is one query per authenticated request,
+  // on purpose, so disabling a user takes effect at once. Under load, add a per-request
+  // memo or a short TTL cache here.
   const resolvedPolicy = policy ?? (await getPolicy());
   const { rows } = await (db ?? getPool()).query<Row>(
     `SELECT p.id, p.type, p.display_name, p.active, p.disabled_at,
