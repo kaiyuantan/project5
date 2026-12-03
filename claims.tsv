@@ -6,3 +6,5 @@ ui-status	A	src/public/css/cases.css	2026-12-03T07:40:24Z
 ui-status	A	src/modules/cases/views/case-list.ts	2026-12-03T07:40:24Z
 ui-status	A	src/modules/cases/views/case-detail.ts	2026-12-03T07:40:24Z
 ui-status	A	tests/cases/ui-status-badges.test.ts	2026-12-03T07:40:24Z
+7.1	A	tests/security	2026-12-03T07:41:09Z
+7.1	A	src/middleware	2026-12-03T07:41:09Z
