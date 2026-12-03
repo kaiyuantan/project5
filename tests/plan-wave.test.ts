@@ -147,6 +147,31 @@ describe('parsers', () => {
   });
 });
 
+describe('"after all" tasks', () => {
+  it('ignore tasks that are not in the build, and wait for ones that are', () => {
+    const tasks = [task('1.1', 'A'), task('7.1', 'A'), task('9.1', '?')];
+    const manifests: Manifest[] = [
+      manifest('1.1', ['src/a.ts']),
+      { id: '7.1', writes: ['tests/security/'], after: [], afterAll: true },
+    ];
+    const waiting = planWave({ tasks, manifests, claims: [], person: 'A', max: 3 });
+    expect(reason(waiting, '7.1')).toMatch(/waiting for 1\.1/);
+    const ready = planWave({
+      tasks: tasks.map((t) => (t.id === '1.1' ? { ...t, done: true } : t)),
+      manifests,
+      claims: [],
+      person: 'A',
+      max: 3,
+    });
+    expect(ids(ready)).toEqual(['7.1']);
+  });
+
+  it('lets a single task be marked Both', () => {
+    const t = parseTasks('## Phase 7 (A, then Both)\n- [ ] 7.5 (Both) README');
+    expect(t[0]).toMatchObject({ lane: 'Both', title: 'README' });
+  });
+});
+
 describe('handOff', () => {
   it('quotes paths so the shell cannot expand wildcards', () => {
     const text = handOff(
