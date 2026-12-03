@@ -16,8 +16,9 @@ import {
 } from '../../src/auth/index.js';
 import { createPgAuthStore, type NewSession } from '../../src/auth/store.js';
 import { migrate } from '../../src/db/migrate.js';
+import { csrfProtection } from '../../src/middleware/csrf.js';
 import { errorHandler, notFound } from '../../src/middleware/errors.js';
-import { createUsersRouter } from '../../src/modules/users/index.js';
+import { createLoginLimiters, createUsersRouter } from '../../src/modules/users/index.js';
 
 const COOKIE = '__Host-triago_sid';
 const PASSWORD = 'correct horse battery staple';
@@ -578,6 +579,111 @@ defineSuite('in-memory', async () => memoryFixture());
 
 const dbUrl = process.env.TEST_DATABASE_URL;
 defineSuite('Postgres', () => pgFixture(dbUrl!), !dbUrl);
+
+describe('1.3 login throttling (per IP and per account)', () => {
+  let server: Server;
+  let base: string;
+
+  beforeEach(async () => {
+    const fx = memoryFixture();
+    await fx.addUser('ada@example.test');
+    await fx.addUser('bob@example.test');
+    const app = express();
+    app.set('trust proxy', 1); // lets each test pick its client IP via X-Forwarded-For
+    app.use(express.json());
+    app.use(
+      createUsersRouter(createAuth({ store: fx.store }), { loginLimiters: createLoginLimiters() }),
+    );
+    app.use(errorHandler);
+    server = app.listen(0);
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterEach(() => {
+    server.close();
+  });
+
+  const attempt = (ip: string, email: string, password = 'wrong') =>
+    fetch(`${base}/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+      body: JSON.stringify({ email, password }),
+    });
+
+  it('locks an account after 10 attempts, even from many IPs and spelling variants', async () => {
+    const variants = ['ada@example.test', 'ADA@example.test', ' ada@Example.Test '];
+    for (let i = 0; i < 10; i++) {
+      expect((await attempt(`10.0.0.${i + 1}`, variants[i % 3]!)).status).toBe(401);
+    }
+    const blocked = await attempt('10.0.1.1', 'ada@example.test', PASSWORD);
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    // Another account is unaffected.
+    expect((await attempt('10.0.1.2', 'bob@example.test', PASSWORD)).status).toBe(200);
+  });
+
+  it('throttles one IP after 10 attempts across different accounts', async () => {
+    for (let i = 0; i < 10; i++) {
+      expect((await attempt('10.9.9.9', `user${i}@example.test`)).status).toBe(401);
+    }
+    expect((await attempt('10.9.9.9', 'bob@example.test', PASSWORD)).status).toBe(429);
+    expect((await attempt('10.9.9.8', 'bob@example.test', PASSWORD)).status).toBe(200);
+  });
+});
+
+describe('1.3 sessionId plugs into csrfProtection (1.5)', () => {
+  it('binds CSRF tokens to the new session, so a pre-login token stops working', async () => {
+    const fx = memoryFixture();
+    await fx.addUser('ada@example.test');
+    const auth = createAuth({ store: fx.store });
+    const app = express();
+    app.use(express.json());
+    app.use(auth.session);
+    app.use(csrfProtection({ secret: 'x'.repeat(40), sessionId: auth.sessionId }));
+    app.get('/csrf', (_req, res) => {
+      res.json({ token: res.locals.csrfToken as string });
+    });
+    app.use(createUsersRouter(auth));
+    app.use(errorHandler);
+    const server = app.listen(0);
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const jar = new Map<string, string>();
+    const keep = (res: Response) => {
+      for (const c of res.headers.getSetCookie()) {
+        const [pair] = c.split(';');
+        const eq = pair!.indexOf('=');
+        jar.set(pair!.slice(0, eq), pair!.slice(eq + 1));
+      }
+      return res;
+    };
+    const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    const getToken = async () =>
+      (
+        (await keep(await fetch(`${base}/csrf`, { headers: { cookie: cookie() } })).json()) as {
+          token: string;
+        }
+      ).token;
+    const post = async (path: string, token: string, body?: unknown) =>
+      keep(
+        await fetch(`${base}${path}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': token, cookie: cookie() },
+          body: JSON.stringify(body ?? {}),
+        }),
+      );
+    try {
+      const preLogin = await getToken();
+      const creds = { email: 'ada@example.test', password: PASSWORD };
+      expect((await post('/login', 'bad', creds)).status).toBe(403); // login CSRF blocked
+      expect((await post('/login', preLogin, creds)).status).toBe(200);
+      expect(jar.get(COOKIE)).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+      expect((await post('/logout', preLogin)).status).toBe(403); // old binding is dead
+      expect((await post('/logout', await getToken())).status).toBe(204);
+    } finally {
+      server.close();
+    }
+  });
+});
 
 describe('1.3 cookie security default', () => {
   it('uses a Secure __Host- cookie outside development (NODE_ENV=test here)', async () => {

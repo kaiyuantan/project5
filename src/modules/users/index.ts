@@ -1,14 +1,12 @@
-import { Router, type RequestHandler } from 'express';
+import { Router, type Request, type RequestHandler } from 'express';
 import { getAuth, type Auth } from '../../auth/index.js';
+import { loginRateLimit } from '../../middleware/rate-limit.js';
 
 /** Routes are `/login` and `/logout` at the site root. */
 export const mountPath = '/';
 
 export interface UsersRouterOptions {
-  /**
-   * Run before the login handler, in order. Pass the per-IP and per-account limiters here.
-   * The request body is already parsed, so an account key can read `req.body.email`.
-   */
+  /** Run before the login handler, in order. Defaults to none (tests pass their own). */
   loginLimiters?: RequestHandler[];
 }
 
@@ -19,17 +17,19 @@ export function createUsersRouter(auth: Auth, { loginLimiters = [] }: UsersRoute
   return router;
 }
 
-/*
- * INTEGRATION POINT (task 1.5, PR #8): login throttling per IP and per account.
- * `loginRateLimit()` is not on main yet. Once it is, replace `loginLimiters` below with:
- *
- *   import { loginRateLimit } from '../../middleware/rate-limit.js';
- *   const accountKey = (req: Request) =>
- *     'acct:' + String((req.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase();
- *   const loginLimiters = [loginRateLimit(), loginRateLimit({ key: accountKey })];
- *
- * Until then, login is NOT throttled. Do not deploy without it.
- */
-const loginLimiters: RequestHandler[] = [];
+/** Same normalisation as the lookup (trimmed, case-insensitive), so `A@x` and ` a@X` share a count. */
+function accountKey(req: Request): string {
+  const email = (req.body as { email?: unknown } | undefined)?.email;
+  return 'acct:' + (typeof email === 'string' ? email.trim().toLowerCase() : '');
+}
 
-export const router = createUsersRouter(getAuth(), { loginLimiters });
+/**
+ * Login throttling: 10 attempts per 15 minutes per client IP, then per account. The IP limiter
+ * runs first, so one client can't fill the per-account table with made-up emails. Each call
+ * creates fresh counters.
+ */
+export function createLoginLimiters(): RequestHandler[] {
+  return [loginRateLimit(), loginRateLimit({ key: accountKey })];
+}
+
+export const router = createUsersRouter(getAuth(), { loginLimiters: createLoginLimiters() });
