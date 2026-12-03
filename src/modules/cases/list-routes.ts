@@ -19,13 +19,23 @@ import { mayReadCase } from './attachments.js';
 import { caseQueries, isCaseStatus, type CaseDetail, type CaseQueries } from './queries.js';
 import { renderCaseDetail, type CaseDetailView } from './views/case-detail.js';
 import { renderCaseList } from './views/case-list.js';
+import { logger } from '../../config/logger.js';
+import { getLatestSuggestion } from '../rag/generate.js';
+import { renderSuggestionPanel } from '../rag/views/suggestion-panel.js';
+import type { PanelSuggestion } from '../rag/views/suggestion-types.js';
+
+/** Looks up the newest stored suggestion for a case. Swappable so tests need no database. */
+export type SuggestionLookup = (caseId: string) => Promise<PanelSuggestion | null>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_RESOLUTION_CHARS = 5000;
 const CSS_DIR = fileURLToPath(new URL('../../public/css/', import.meta.url));
 const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 
-export function createListRouter(queries: CaseQueries = caseQueries) {
+export function createListRouter(
+  queries: CaseQueries = caseQueries,
+  latestSuggestion: SuggestionLookup = (caseId) => getLatestSuggestion(caseId),
+) {
   const router = secureRouter();
   const canRead = requireAnyPermission('case:read:own', 'case:read:all');
 
@@ -86,8 +96,31 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
     };
   }
 
+  /**
+   * The suggestion panel, for viewers with suggestion:read only (Level 2 and admin). Level 1
+   * never gets it and the lookup is not even called. If the lookup fails the case page still
+   * works, without the panel.
+   */
+  async function suggestionPanel(
+    principal: Principal,
+    caseId: string,
+    csrfToken: unknown,
+  ): Promise<string | undefined> {
+    if (!can(principal, 'suggestion:read')) return undefined;
+    try {
+      const latest = await latestSuggestion(caseId);
+      return renderSuggestionPanel(latest, { csrfToken: String(csrfToken ?? ''), caseId });
+    } catch (err) {
+      logger.warn('suggestion panel unavailable', {
+        reason: err instanceof Error ? err.name : 'unknown',
+      });
+      return undefined;
+    }
+  }
+
   router.get('/:caseId', canRead, async (req, res) => {
     const { principal, detail } = await loadReadable(req);
+    const panel = await suggestionPanel(principal, detail.id, res.locals.csrfToken);
     // Only the exact flags we redirect with count; anything else is ignored.
     const logged = req.query.logged === '1';
     const notice = logged
@@ -95,11 +128,15 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
       : req.query.updated === '1'
         ? 'Status saved.'
         : undefined;
-    res
-      .type('html')
-      .send(
-        renderCaseDetail(detailView(detail, principal, res.locals.csrfToken, { notice, logged })),
-      );
+    res.type('html').send(
+      renderCaseDetail(
+        detailView(detail, principal, res.locals.csrfToken, {
+          notice,
+          logged,
+          suggestionPanel: panel,
+        }),
+      ),
+    );
   });
 
   router.post('/:caseId/status', requirePermission('case:update:status'), async (req, res) => {
@@ -118,12 +155,14 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
       error = `Please keep this under ${MAX_RESOLUTION_CHARS} characters.`;
     }
     if (error !== undefined || !isCaseStatus(status)) {
+      const panel = await suggestionPanel(principal, detail.id, res.locals.csrfToken);
       res
         .status(400)
         .type('html')
         .send(
           renderCaseDetail(
             detailView(detail, principal, res.locals.csrfToken, {
+              suggestionPanel: panel,
               error: error ?? 'Choose a status.',
               draft: {
                 status: typeof status === 'string' ? status : detail.status,

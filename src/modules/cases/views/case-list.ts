@@ -31,6 +31,8 @@ export function renderShell(
   body: string,
   header: HeaderView,
   current?: 'cases' | 'new',
+  /** Extra tags for the head (fixed strings from our own code, never user text). */
+  extraHead = '',
 ): string {
   return `<!doctype html>
 <html lang="en">
@@ -38,7 +40,7 @@ export function renderShell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} - Triago</title>
-  <link rel="stylesheet" href="/cases/assets/case-list.css">
+  <link rel="stylesheet" href="/cases/assets/case-list.css">${extraHead}
   <script src="/cases/assets/page.js" defer></script>
 </head>
 <body>
