@@ -139,7 +139,7 @@ const demoShot = join(OUT, 'demo-error.png');
 {
   const p = await newSession(640, 260);
   const html =
-    '<body style="margin:0;background:#dfe6ee;font:15px Segoe UI,system-ui,sans-serif"><div style="position:absolute;left:60px;top:30px;width:520px;background:#fff;border:1px solid #9aa7b4;box-shadow:0 6px 18px rgba(0,0,0,.18)"><div style="background:#1f4e79;color:#fff;padding:8px 12px">VPN Client</div><div style="padding:22px 20px;display:flex;gap:16px"><div style="width:40px;height:40px;border-radius:50%;background:#c0392b;color:#fff;font:bold 26px/40px sans-serif;text-align:center;flex:none">x</div><div><b>Connection lost</b><p style="margin:8px 0 0;color:#333">Error 809: the network connection between your computer and the VPN server could not be established.</p></div></div><div style="padding:10px 20px 16px;text-align:right"><button style="padding:4px 22px">Retry</button> <button style="padding:4px 22px">Close</button></div></div></body>';
+    '<body style="margin:0;background:#dfe6ee;font:15px Segoe UI,system-ui,sans-serif"><div style="position:absolute;left:60px;top:30px;width:520px;background:#fff;border:1px solid #9aa7b4;box-shadow:0 6px 18px rgba(0,0,0,.18)"><div style="background:#1f4e79;color:#fff;padding:8px 12px">Microsoft Outlook</div><div style="padding:22px 20px;display:flex;gap:16px"><div style="width:40px;height:40px;border-radius:50%;background:#c0392b;color:#fff;font:bold 26px/40px sans-serif;text-align:center;flex:none">x</div><div><b>Outlook is not responding</b><p style="margin:8px 0 0;color:#333">The folder list on the left has gone and the window will not refresh. Windows is checking for a solution.</p></div></div><div style="padding:10px 20px 16px;text-align:right"><button style="padding:4px 28px">OK</button></div></div></body>';
   await p.go('data:text/html;charset=utf-8,' + encodeURIComponent(html));
   const r = await p.raw('Page.captureScreenshot', { format: 'png' });
   writeFileSync(demoShot, Buffer.from(r.data, 'base64'));
@@ -152,7 +152,7 @@ await l1.login(env.SEED_LEVEL1_EMAIL, env.SEED_LEVEL1_PASSWORD);
 // Blocked: a thin case
 await l1.go('/cases/new');
 await l1.shot('form-empty');
-await l1.fill('#problem', 'VPN is broken');
+await l1.fill('#problem', 'Outlook is broken');
 await l1.eval('document.getElementById("case-form").requestSubmit()');
 await sleep(1200);
 await l1.shot('form-blocked');
@@ -160,11 +160,11 @@ await l1.shot('form-blocked');
 const cases = [
   {
     problem:
-      'VPN drops every 20 to 30 minutes on a work laptop at home. Error 809 appears and files on the shared drive stop opening.',
+      'The navigation pane (the folder list on the left) has disappeared in Outlook. Only the mail list and reading pane show. Three people on the team are affected.',
     recent:
-      'Started on Monday after the Windows update. Same laptop works fine on the office network. Home router was not changed.',
+      'A Windows and Office update installed overnight. Outlook worked the day before. Webmail still works fine.',
     tried:
-      'Restarted the laptop twice, forgot and re-added the VPN profile, tried a phone hotspot (same error). Nothing helped.',
+      'Restarted the laptop twice, closed and reopened Outlook, tried safe mode (same error). Nothing helped.',
     shot: true,
   },
   {
@@ -255,13 +255,32 @@ let vpn;
 for (const href of ids) {
   await l2.go(href);
   const t = await l2.eval('document.body.innerText');
-  if (/VPN drops/.test(t)) {
+  if (/navigation pane/.test(t)) {
     vpn = href;
     break;
   }
 }
 await l2.shot('l2-detail');
 await l2.shot('l2-detail-full', true);
+// Ask for suggestions (Level 2 only): real retrieval, redaction and model call (or the rule-based
+// fallback) in the local app, then rate them with the thumbs.
+const waitFor = async (sel) => {
+  for (let i = 0; i < 40; i++) {
+    await sleep(1500);
+    if (await l2.eval(`!!document.querySelector(${JSON.stringify(sel)})`)) return;
+  }
+};
+await l2.eval('document.querySelector("form.suggestion-form button").click()');
+await waitFor('.suggestion-steps, .suggestion-nomatch');
+await sleep(600);
+await l2.eval('document.querySelector(".suggestion-panel").scrollIntoView()');
+await sleep(300);
+await l2.shot('l2-suggest');
+await l2.eval("document.querySelector('button[name=rating]').click()");
+await sleep(2500);
+await l2.eval('document.querySelector(".suggestion-panel").scrollIntoView()');
+await sleep(300);
+await l2.shot('l2-rated');
 // Move some cases along so the dashboard has a spread
 const picks = ids.filter((h) => h !== vpn);
 for (const [i, href] of picks.slice(0, 8).entries()) {

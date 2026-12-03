@@ -145,7 +145,7 @@ try {
     await send('Page.navigate', { url: `${base}/index.html?record=1` });
     const out = await Promise.race([
       savedPromise,
-      sleep(150000).then(() => {
+      sleep(200000).then(() => {
         throw new Error('Recording did not finish');
       }),
     ]);
