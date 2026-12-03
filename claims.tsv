@@ -16,3 +16,12 @@ checklist	A	tests/cases/checklist-accuracy.test.ts	2026-12-03T07:44:50Z
 checklist	A	docs/DEMO.md	2026-12-03T07:44:50Z
 7.1	A	src/modules/users/views/login.client.js	2026-12-03T07:44:59Z
 case-thumbs	A	tests/permissions/1.8-route-matrix.test.ts	2026-12-03T07:48:41Z
+8.1	B	docs/SCHEMA.md	2026-12-03T07:49:35Z
+8.1	B	src/modules/selfhelp	2026-12-03T07:49:35Z
+8.1	B	src/db/migrations/20261203160000_8.1_self-help.sql	2026-12-03T07:49:35Z
+8.1	B	src/modules/rag/generate.ts	2026-12-03T07:49:35Z
+8.1	B	tests/rag/4.4-generate.test.ts	2026-12-03T07:49:35Z
+8.1	B	src/modules/cases/routes.ts	2026-12-03T07:49:35Z
+8.1	B	tests/security/1.8-csrf-app.test.ts	2026-12-03T07:49:35Z
+8.1	B	tests/selfhelp	2026-12-03T07:49:35Z
+8.1	B	tests/db/8.1-self-help.test.ts	2026-12-03T07:49:35Z
