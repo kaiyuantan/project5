@@ -35,7 +35,7 @@ describe('4.2 seed data and migration file', () => {
   });
 
   it('keeps the generated column and index from docs/SCHEMA.md, and no feedback table', () => {
-    const sql = readFileSync('src/db/migrations/20261203110000_4.2_rag_tables.sql', 'utf8');
+    const sql = readFileSync('src/db/migrations/20261203110000_4.2_rag-tables.sql', 'utf8');
     expect(sql).toContain("to_tsvector('english', title || ' ' || body || ' ' || resolution)");
     expect(sql).toContain('USING gin (search)');
     expect(sql).not.toMatch(/CREATE TABLE feedback/);
@@ -81,7 +81,7 @@ run('4.2 documents and suggestions migration', () => {
 
   it('applies after the cases migration, then nothing on a second run', async () => {
     const applied = await migrate({ connectionString: url });
-    const file = '20261203110000_4.2_rag_tables.sql';
+    const file = '20261203110000_4.2_rag-tables.sql';
     expect(applied).toContain(file);
     expect(applied.indexOf('20261203100000_2.1_cases.sql')).toBeLessThan(applied.indexOf(file));
     expect(await migrate({ connectionString: url })).toEqual([]);
