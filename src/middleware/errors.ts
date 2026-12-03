@@ -1,5 +1,5 @@
 import { STATUS_CODES } from 'node:http';
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, RequestHandler, Response } from 'express';
 import { logger } from '../config/logger.js';
 
 /** Throw this for errors that are safe to show to the user: its message is sent as-is. */
@@ -13,8 +13,34 @@ export class HttpError extends Error {
   }
 }
 
-export const notFound: RequestHandler = (_req, res) => {
-  res.status(404).json({ error: 'Not found' });
+const escapeHtml = (text: string): string =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * Browsers that ask for a page get a small HTML error page with a way out; API callers
+ * get JSON. No inline style or script: the CSP only allows files from our own origin.
+ */
+function sendError(req: Request, res: Response, status: number, message: string): void {
+  if (req.accepts(['json', 'html']) !== 'html') {
+    res.status(status).json({ error: message });
+    return;
+  }
+  const text = escapeHtml(message);
+  res
+    .status(status)
+    .type('html')
+    .send(
+      `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${status} - Triago</title></head>
+<body><main><h1>${text}</h1><p><a href="/">Back to Triago</a></p></main></body>
+</html>
+`,
+    );
+}
+
+export const notFound: RequestHandler = (req, res) => {
+  sendError(req, res, 404, 'Not found');
 };
 
 const isErrorStatus = (s: unknown): s is number =>
@@ -74,5 +100,5 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     res.destroy();
     return;
   }
-  res.status(status).json({ error: message });
+  sendError(req, res, status, message);
 };
