@@ -73,6 +73,10 @@ export async function startTestApp(schema: string): Promise<TestApp> {
   const uploadDir = mkdtempSync(join(tmpdir(), 'triago-1.8-'));
 
   // Before anything calls getConfig(): the app, its pool and the upload store use these.
+  // Restored in close(). The app also caches its config, so vitest's per-file isolation
+  // (the default) must stay on for these tests.
+  const keys = ['DATABASE_URL', 'UPLOAD_DIR', 'TRUST_PROXY'] as const;
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   process.env.DATABASE_URL = url;
   process.env.UPLOAD_DIR = uploadDir;
   process.env.TRUST_PROXY = '0'; // the default: X-Forwarded-For must not be believed
@@ -134,6 +138,10 @@ export async function startTestApp(schema: string): Promise<TestApp> {
       await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`).catch(() => undefined);
       await db.end();
       rmSync(uploadDir, { recursive: true, force: true });
+      for (const k of keys) {
+        if (saved[k] === undefined) delete process.env[k];
+        else process.env[k] = saved[k];
+      }
     },
   };
 }
