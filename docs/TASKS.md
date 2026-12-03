@@ -40,7 +40,7 @@
 - [x] 0.2 Both read `docs/SCHEMA.md` (draft), fix anything wrong, then change its status to APPROVED: the tables, and the roles and permissions (level1, level2, admin; permissions defined in code)
 - [x] 0.3 Project skeleton: `package.json`, TypeScript, lint, formatter, test runner, `npm start`, `docker-compose.yml` for Postgres
 - [x] 0.4 Migrations tool and a first migration (done; separate database users for the app and for migrations are moved to the later list)
-- [ ] 0.5 (B) Write about 10 seed cases: realistic resolved cases with a "what fixed it" note (an agent drafts, a person corrects)
+- [x] 0.5 (B) Write about 10 seed cases: realistic resolved cases with a "what fixed it" note (an agent drafts, a person corrects)
 
 ## Phase 1: Accounts and permissions (A)
 - [x] 1.1 Tables: principals, users, roles, principal_roles, sessions (copy the SQL from `docs/SCHEMA.md`)
@@ -51,7 +51,7 @@
 - [ ] 1.8 Tests: each role against each route; login brute force; CSRF
 
 ## Phase 2: Cases and screening (B)
-- [ ] 2.1 Tables: cases, attachments, screening_results (copy the SQL from `docs/SCHEMA.md`; needs 1.1 merged first)
+- [x] 2.1 Tables: cases, attachments, screening_results (copy the SQL from `docs/SCHEMA.md`; needs 1.1 merged first)
 - [ ] 2.2 Case form (problem, recent events, what was tried, screenshot) with a live four-item checklist; responsive from the start (phone and desktop)
 - [ ] 2.3 Upload handling: allowed types only, real type check, size cap, random names, stored outside the web root, served only through an authorised route
 - [ ] 2.4 Server-side validation and the rule-based screening check ("Please provide more information")
