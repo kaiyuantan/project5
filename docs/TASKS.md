@@ -48,7 +48,7 @@
 - [x] 1.3 Login and logout: argon2id, server-side sessions, secure cookies
 - [x] 1.4 `can()` check and an authorisation middleware; every route names its permission; deny by default
 - [x] 1.5 CSRF protection, helmet and CSP, rate limit on login, central error handler
-- [ ] 1.8 Tests: each role against each route; login brute force; CSRF
+- [x] 1.8 Tests: each role against each route; login brute force; CSRF
 
 ## Phase 2: Cases and screening (B)
 - [x] 2.1 Tables: cases, attachments, screening_results (copy the SQL from `docs/SCHEMA.md`; needs 1.1 merged first)
