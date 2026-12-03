@@ -80,6 +80,43 @@ describe('4.6 redaction: what is removed', () => {
     );
   });
 
+  it('a key matched by its format and by its label is replaced once, punctuation kept once', () => {
+    const key = 'sk-demo-FAKE000000000000000000';
+    const cases: [string, string][] = [
+      [`api_key=${key}`, 'api_key=[SECRET_1]'],
+      [`[api_key=${key}]`, '[api_key=[SECRET_1]]'],
+      [`(api_key=${key})`, '(api_key=[SECRET_1])'],
+      [`"api_key=${key}".`, '"api_key=[SECRET_1]".'],
+      [`api_key=${key}.`, 'api_key=[SECRET_1].'],
+      [`api_key: "${key}",`, 'api_key: "[SECRET_1]",'],
+      ['token=ghp_abcdefghijklmnopqrstuvwx,', 'token=[SECRET_1],'],
+    ];
+    for (const [input, expected] of cases) {
+      const out = redact(input);
+      expect([input, out]).toEqual([input, expected]);
+      expect(out).not.toContain(']]]');
+      expect(out).not.toContain('FAKE');
+    }
+    // The same key twice gets the same placeholder, and the count is one value.
+    const r = createRedactor();
+    expect(r.redact(`api_key=${key} and again [api_key=${key}]`)).toBe(
+      'api_key=[SECRET_1] and again [api_key=[SECRET_1]]',
+    );
+    expect(r.counts().SECRET).toBe(1);
+  });
+
+  it('brackets and quotes around a plain password assignment keep exactly one copy', () => {
+    expect(redact('[password=hunter2]')).toBe('[password=[SECRET_1]]');
+    expect(redact('(password: hunter2).')).toBe('(password: [SECRET_1]).');
+    expect(redact('"token=abc123xyz789"')).toBe('"token=[SECRET_1]"');
+  });
+
+  it('a placeholder-shaped value is not re-redacted, but a real value next to it still is', () => {
+    expect(redact('password=[SECRET_1]')).toBe('password=[SECRET_1]');
+    const out = redact('password=[EMAIL_1]hunter2');
+    expect(out).not.toContain('hunter2');
+  });
+
   it('passwords written in a sentence, when the value looks like a password', () => {
     expect(redact('My password is Summer2024! and my pin was 4821.')).toBe(
       'My password is [SECRET_1] and my pin was [SECRET_2].',
