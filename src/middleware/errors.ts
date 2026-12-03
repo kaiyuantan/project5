@@ -28,9 +28,11 @@ function clientErrorStatus(err: unknown): number | undefined {
   return isErrorStatus(s) && s < 500 ? s : undefined;
 }
 
-/** Strips credentials from connection strings (postgres://user:pass@host) before logging. */
+/** Strips credentials (postgres://user:pass@host and password=... pairs) before logging. */
 export function redact(text: string): string {
-  return text.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^/\s:@]*:[^/\s@]*@/gi, '$1[redacted]@');
+  return text
+    .replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^/\s:@]*:[^/\s@]*@/gi, '$1[redacted]@')
+    .replace(/\b(password|passwd|pwd)(\s*=\s*)("[^"]*"|'[^']*'|[^\s&;,]+)/gi, '$1$2[redacted]');
 }
 
 /**
@@ -51,6 +53,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
       // Parser messages can echo request details: send only the standard reason phrase.
       status = clientStatus;
       message = STATUS_CODES[clientStatus] ?? 'Bad request';
+      logger.warn('client error', { method: req.method, path: req.path, status });
     }
   }
 

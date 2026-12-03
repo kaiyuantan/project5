@@ -45,15 +45,11 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
   if (!Number.isInteger(maxKeys) || maxKeys <= 0) throw new Error('maxKeys must be > 0');
   const windows = new Map<string, Window>();
 
-  const evict = (t: number): void => {
+  // Only expired windows are dropped. Live counters are never evicted: otherwise a flood
+  // of new keys could reset a blocked key's count. If the table is still full, new keys
+  // are refused (fail closed) until some window expires.
+  const sweep = (t: number): void => {
     for (const [k, w] of windows) if (w.resetAt <= t) windows.delete(k);
-    // Still full: drop the oldest entries (Map keeps insertion order) down to 90%, so a
-    // flood of new keys costs one sweep per batch rather than one per request.
-    const target = Math.min(maxKeys - 1, Math.floor(maxKeys * 0.9));
-    for (const k of windows.keys()) {
-      if (windows.size <= target) break;
-      windows.delete(k);
-    }
   };
 
   return (req, res, next) => {
@@ -61,7 +57,13 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
     const k = keyOf(req);
     let w = windows.get(k);
     if (!w || w.resetAt <= t) {
-      if (!w && windows.size >= maxKeys) evict(t);
+      if (!w && windows.size >= maxKeys) sweep(t);
+      if (!w && windows.size >= maxKeys) {
+        logger.warn('rate limit table full', { method: req.method, path: req.path });
+        res.set('Retry-After', String(Math.ceil(windowMs / 1000)));
+        next(new HttpError(429, 'Too many requests, try again later'));
+        return;
+      }
       w = { count: 0, resetAt: t + windowMs };
       windows.delete(k); // re-insert so insertion order tracks the newest window
       windows.set(k, w);
