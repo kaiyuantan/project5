@@ -1,0 +1,53 @@
+/* Suggestion panel on the Level 2 case page. Mobile first. */
+.suggestion-panel {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #c9cfdb;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1c2330;
+}
+.suggestion-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+.suggestion-steps {
+  padding-left: 1.5rem;
+}
+.suggestion-steps li {
+  margin-bottom: 0.5rem;
+}
+.suggestion-cited {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+  color: #566074;
+  font-size: 0.9375rem;
+}
+.suggestion-nomatch {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #8a5a00;
+  background: #fff6e0;
+  font-weight: 600;
+}
+.suggestion-note {
+  color: #566074;
+  font-size: 0.875rem;
+}
+.suggestion-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #1f5fd1;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.suggestion-button:hover {
+  background: #184ba6;
+}
+.suggestion-button:focus-visible {
+  outline: 3px solid #1c2330;
+  outline-offset: 2px;
+}

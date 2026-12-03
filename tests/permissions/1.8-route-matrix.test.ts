@@ -67,6 +67,15 @@ const CASE_CREATE: Expected = {
   admin: 403,
 };
 
+/** suggestion:read: level2 and admin. Level 1 never sees suggestions. */
+const SUGGESTION_READ: Expected = {
+  anonymous: 401,
+  level1: 403,
+  otherLevel1: 403,
+  level2: 200,
+  admin: 200,
+};
+
 /** case:read:own or case:read:all: every signed-in role. */
 const CASE_READ: Expected = { ...ALL(200), anonymous: 401 };
 
@@ -199,6 +208,22 @@ const MATRIX: Record<string, RouteSpec> = {
   'GET /cases/assets/page.js': { rule: 'case:read:own or case:read:all', expect: CASE_READ },
   'GET /cases/assets/cases.css': { rule: 'case:create', expect: CASE_CREATE },
   'GET /cases/assets/case-form.client.js': { rule: 'case:create', expect: CASE_CREATE },
+  // The suggestion panel (4.5): suggestion:read is granted to level2 and admin, never level1.
+  'GET /suggestions/:caseId': {
+    rule: 'suggestion:read (level2 and admin)',
+    expect: SUGGESTION_READ,
+    send: (ctx, role) => ctx.as[role].request('GET', `/suggestions/${ctx.attachment.caseId}`),
+  },
+  'GET /suggestions/assets/suggestions.css': {
+    rule: 'suggestion:read (level2 and admin)',
+    expect: SUGGESTION_READ,
+  },
+  'POST /suggestions/:caseId': {
+    rule: 'suggestion:read (level2 and admin)',
+    // 303 back to the case page once a suggestion is stored (no model key: rules or no match).
+    expect: { anonymous: 401, level1: 403, otherLevel1: 403, level2: 303, admin: 303 },
+    send: (ctx, role) => post(ctx.as[role], `/suggestions/${ctx.attachment.caseId}`, {}),
+  },
 };
 
 describeWithDb('1.8 every role against every route (real app, real database)', () => {

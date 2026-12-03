@@ -42,6 +42,8 @@ const STATE_CHANGING: Record<string, { as: SeedRole; body: () => RequestOptions;
       body: () => ({ form: { status: 'in_progress' } }),
       passes: 303,
     },
+    // Generates a suggestion for the case (level2); passes CSRF, then redirects to the case page.
+    'POST /suggestions/:caseId': { as: 'level2', body: () => ({ form: {} }), passes: 303 },
   };
 
 const routeOf = (key: string) => key.split(' ') as [string, string];
