@@ -1,5 +1,6 @@
-import { Router, type Request, type RequestHandler } from 'express';
+import type { Request, RequestHandler, Router } from 'express';
 import { getAuth, type Auth } from '../../auth/index.js';
+import { allowAnonymous, secureRouter } from '../../middleware/authz.js';
 import { loginRateLimit } from '../../middleware/rate-limit.js';
 
 /** Routes are `/login` and `/logout` at the site root. */
@@ -10,10 +11,14 @@ export interface UsersRouterOptions {
   loginLimiters?: RequestHandler[];
 }
 
-export function createUsersRouter(auth: Auth, { loginLimiters = [] }: UsersRouterOptions = {}) {
-  const router = Router();
-  router.post('/login', ...loginLimiters, auth.login);
-  router.post('/logout', auth.logout);
+/** Login and logout are the only public routes: both are explicitly `allowAnonymous()`. */
+export function createUsersRouter(
+  auth: Auth,
+  { loginLimiters = [] }: UsersRouterOptions = {},
+): Router {
+  const router = secureRouter();
+  router.post('/login', allowAnonymous(), ...loginLimiters, auth.login);
+  router.post('/logout', allowAnonymous(), auth.logout);
   return router;
 }
 

@@ -1,10 +1,10 @@
 import type pg from 'pg';
-import type { Principal } from './principal.js';
 
 /** What login needs to know about an email address. */
 export interface LoginRecord {
   principalId: string;
   passwordHash: string;
+  /** False when `principals.active` is false or `disabled_at` is set (same rule as loadPrincipal). */
   active: boolean;
 }
 
@@ -16,10 +16,9 @@ export interface NewSession {
   userAgent: string | undefined;
 }
 
-/** A stored session with its principal. Expiry and `active` are judged by the caller. */
+/** A stored session. Expiry is judged by the caller; the principal is loaded separately. */
 export interface SessionRecord {
-  principal: Principal;
-  active: boolean;
+  principalId: string;
   lastSeenAt: Date;
   expiresAt: Date;
 }
@@ -43,7 +42,8 @@ export function createPgAuthStore(pool: () => pg.Pool): AuthStore {
   return {
     async findLogin(email) {
       const { rows } = await pool().query<LoginRecord>(
-        `SELECT u.principal_id AS "principalId", u.password_hash AS "passwordHash", p.active
+        `SELECT u.principal_id AS "principalId", u.password_hash AS "passwordHash",
+                (p.active AND p.disabled_at IS NULL) AS active
            FROM users u JOIN principals p ON p.id = u.principal_id
           WHERE u.email = $1`,
         [email],
@@ -79,33 +79,12 @@ export function createPgAuthStore(pool: () => pg.Pool): AuthStore {
     },
 
     async findSession(idHash) {
-      const { rows } = await pool().query<{
-        id: string;
-        type: 'user' | 'service';
-        display_name: string;
-        active: boolean;
-        roles: string[];
-        last_seen_at: Date;
-        expires_at: Date;
-      }>(
-        `SELECT p.id, p.type, p.display_name, p.active, s.last_seen_at, s.expires_at,
-                COALESCE(array_agg(pr.role_key ORDER BY pr.role_key)
-                         FILTER (WHERE pr.role_key IS NOT NULL), '{}') AS roles
-           FROM sessions s
-           JOIN principals p ON p.id = s.principal_id
-           LEFT JOIN principal_roles pr ON pr.principal_id = p.id
-          WHERE s.id_hash = $1
-          GROUP BY p.id, s.id_hash`,
+      const { rows } = await pool().query<SessionRecord>(
+        `SELECT principal_id AS "principalId", last_seen_at AS "lastSeenAt", expires_at AS "expiresAt"
+           FROM sessions WHERE id_hash = $1`,
         [idHash],
       );
-      const r = rows[0];
-      if (!r) return undefined;
-      return {
-        principal: { id: r.id, type: r.type, displayName: r.display_name, roles: r.roles },
-        active: r.active,
-        lastSeenAt: r.last_seen_at,
-        expiresAt: r.expires_at,
-      };
+      return rows[0];
     },
 
     async touchSession(idHash, at) {

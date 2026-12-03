@@ -5,11 +5,11 @@ import { getConfig } from '../config/index.js';
 import { logger } from '../config/logger.js';
 import { getPool } from '../db/client.js';
 import { HttpError } from '../middleware/errors.js';
+import { loadPrincipal, type Principal } from '../permissions/index.js';
 import { readCookie, serializeSessionCookie, sessionCookieName } from './cookies.js';
 import { MAX_PASSWORD_LENGTH, hashPassword, needsRehash, verifyPassword } from './password.js';
 import { createPgAuthStore, type AuthStore } from './store.js';
 
-export type { Principal } from './principal.js';
 export type { AuthStore } from './store.js';
 export { hashPassword } from './password.js';
 
@@ -27,12 +27,20 @@ export interface AuthOptions {
   secureCookies?: boolean;
   idleTimeoutMs?: number;
   absoluteTimeoutMs?: number;
+  /**
+   * Loads the principal and its permissions on every request. Defaults to `loadPrincipal`
+   * from src/permissions (task 1.4). Null means unknown or disabled: the session is ended.
+   */
+  loadPrincipal?: (principalId: string) => Promise<Principal | null>;
   /** Clock, for tests. */
   now?: () => number;
 }
 
 export interface Auth {
-  /** App-wide middleware: sets `req.principal` from a valid session cookie, else leaves it unset. */
+  /**
+   * App-wide middleware: sets `req.principal` (via 1.4's `loadPrincipal`) from a valid session
+   * cookie, else leaves it unset. Runs before CSRF and the module routers.
+   */
   session: RequestHandler;
   /**
    * The current session's stable id for `csrfProtection({ sessionId })`, or undefined when
@@ -70,6 +78,7 @@ export function createAuth(options: AuthOptions = {}): Auth {
   const idleMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
   const absoluteMs = options.absoluteTimeoutMs ?? DEFAULT_ABSOLUTE_TIMEOUT_MS;
   const now = options.now ?? Date.now;
+  const load = options.loadPrincipal ?? ((id: string) => loadPrincipal(id));
   const cookieName = sessionCookieName(secure);
   const sessionIds = new WeakMap<Request, string>();
 
@@ -95,12 +104,13 @@ export function createAuth(options: AuthOptions = {}): Auth {
     const idHash = hashToken(token);
     const found = await store.findSession(idHash);
     const t = now();
-    const valid =
+    const live =
       found !== undefined &&
-      found.active &&
       found.expiresAt.getTime() > t &&
       found.lastSeenAt.getTime() + idleMs > t;
-    if (!valid) {
+    // Loaded fresh on every request, so disabling someone or removing a role applies at once.
+    const principal = live ? await load(found.principalId) : null;
+    if (!found || !principal) {
       if (found) await store.deleteSession(idHash);
       clearCookie(res);
       next();
@@ -109,7 +119,7 @@ export function createAuth(options: AuthOptions = {}): Auth {
     if (t - found.lastSeenAt.getTime() >= TOUCH_INTERVAL_MS) {
       await store.touchSession(idHash, new Date(t));
     }
-    req.principal = found.principal;
+    req.principal = principal;
     sessionIds.set(req, idHash);
     next();
   };

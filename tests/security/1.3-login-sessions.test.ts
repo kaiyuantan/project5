@@ -18,15 +18,32 @@ import { createPgAuthStore, type NewSession } from '../../src/auth/store.js';
 import { migrate } from '../../src/db/migrate.js';
 import { csrfProtection } from '../../src/middleware/csrf.js';
 import { errorHandler, notFound } from '../../src/middleware/errors.js';
-import { createLoginLimiters, createUsersRouter } from '../../src/modules/users/index.js';
+import { isSecureRouter } from '../../src/middleware/authz.js';
+import {
+  createLoginLimiters,
+  createUsersRouter,
+  router as usersRouter,
+} from '../../src/modules/users/index.js';
+import { can, loadPrincipal, type Principal } from '../../src/permissions/index.js';
+import { buildPolicy } from '../../src/permissions/policy.js';
+import { createPrincipal } from '../../src/permissions/principal.js';
 
 const COOKIE = '__Host-triago_sid';
 const PASSWORD = 'correct horse battery staple';
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
+/** A small stand-in for the module permissions, so the tests don't depend on other modules. */
+const policy = buildPolicy([
+  { key: 'case:create', description: 'Submit a new case', grantedTo: ['level1'] },
+  { key: 'case:read:all', description: 'See every case', grantedTo: ['level2', 'admin'] },
+  { key: 'user:manage', description: 'Reserved', grantedTo: ['admin'] },
+]);
+const PERMS = [...policy.declared];
+
 /** What each backing store must offer the shared suite. */
 interface Fixture {
   store: AuthStore;
+  loadPrincipal(id: string): Promise<Principal | null>;
   addUser(
     email: string,
     opts?: { password?: string; passwordHash?: string; roles?: string[]; active?: boolean },
@@ -66,17 +83,7 @@ function memoryFixture(): Fixture {
       const s = sessions.get(idHash);
       const u = s && byId(s.principalId);
       if (!s || !u) return undefined;
-      return {
-        principal: {
-          id: u.principalId,
-          type: 'user',
-          displayName: u.email,
-          roles: [...u.roles].sort(),
-        },
-        active: u.active,
-        lastSeenAt: s.lastSeenAt,
-        expiresAt: s.expiresAt,
-      };
+      return { principalId: s.principalId, lastSeenAt: s.lastSeenAt, expiresAt: s.expiresAt };
     },
     async touchSession(idHash, at) {
       const s = sessions.get(idHash);
@@ -92,6 +99,14 @@ function memoryFixture(): Fixture {
 
   return {
     store,
+    async loadPrincipal(id) {
+      const u = byId(id);
+      if (!u) return null;
+      return createPrincipal(
+        { id, type: 'user', displayName: u.email, active: u.active, roles: u.roles },
+        policy,
+      );
+    },
     async addUser(email, opts = {}) {
       const principalId = `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`;
       users.push({
@@ -132,36 +147,9 @@ function inSchema(url: string): string {
   return u.toString();
 }
 
-/**
- * Extensions are database-wide, but the 0.4 migration creates them in the first schema on the
- * search path. When test files run in parallel, each in its own schema, the first one to migrate
- * would own `citext`, hide it from the others and drop it on cleanup. Pin both to `public`,
- * under the migrator's advisory lock, before migrating.
- */
-async function pinExtensionsToPublic(admin: pg.Client): Promise<void> {
-  const MIGRATE_LOCK_ID = 727274; // same lock as src/db/migrate.ts
-  await admin.query('SELECT pg_advisory_lock($1)', [MIGRATE_LOCK_ID]);
-  try {
-    for (const ext of ['pgcrypto', 'citext']) {
-      const { rows } = await admin.query<{ schema: string }>(
-        `SELECT n.nspname AS schema FROM pg_extension e
-           JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = $1`,
-        [ext],
-      );
-      if (!rows[0]) await admin.query(`CREATE EXTENSION ${ext} WITH SCHEMA public`);
-      else if (rows[0].schema !== 'public') {
-        await admin.query(`ALTER EXTENSION ${ext} SET SCHEMA public`);
-      }
-    }
-  } finally {
-    await admin.query('SELECT pg_advisory_unlock($1)', [MIGRATE_LOCK_ID]);
-  }
-}
-
 async function pgFixture(base: string): Promise<Fixture> {
   const admin = new pg.Client({ connectionString: base });
   await admin.connect();
-  await pinExtensionsToPublic(admin);
   await admin.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
   await admin.query(`CREATE SCHEMA ${SCHEMA}`);
   await admin.end();
@@ -171,6 +159,7 @@ async function pgFixture(base: string): Promise<Fixture> {
 
   return {
     store: createPgAuthStore(() => pool),
+    loadPrincipal: (id) => loadPrincipal(id, { db: pool, policy }),
     async addUser(email, opts = {}) {
       const { rows } = await pool.query<{ id: string }>(
         `INSERT INTO principals (type, display_name, active) VALUES ('user', $1, $2) RETURNING id`,
@@ -255,14 +244,18 @@ function defineSuite(name: string, makeFixture: () => Promise<Fixture>, skip = f
 
     beforeAll(async () => {
       fx = await makeFixture();
-      auth = createAuth({ store: fx.store, now: () => clock });
+      auth = createAuth({ store: fx.store, loadPrincipal: fx.loadPrincipal, now: () => clock });
       const app = express();
       app.use(express.json({ limit: '100kb' }));
       app.use(express.urlencoded({ extended: false, limit: '100kb' }));
       app.use(auth.session);
       app.use(createUsersRouter(auth, { loginLimiters: [stubLimiter] }));
       app.get('/me', (req, res) => {
-        res.json({ principal: req.principal ?? null, sessionId: auth.sessionId(req) ?? null });
+        res.json({
+          principal: req.principal ?? null,
+          sessionId: auth.sessionId(req) ?? null,
+          perms: PERMS.filter((p) => can(req.principal, p)).sort(),
+        });
       });
       app.use(notFound);
       app.use(errorHandler);
@@ -297,7 +290,8 @@ function defineSuite(name: string, makeFixture: () => Promise<Fixture>, skip = f
       return {
         res,
         body: (await res.json()) as {
-          principal: { id: string; roles: string[]; displayName: string; type: string } | null;
+          principal: { id: string; displayName: string; type: string } | null;
+          perms: string[];
           sessionId: string | null;
         },
       };
@@ -308,7 +302,7 @@ function defineSuite(name: string, makeFixture: () => Promise<Fixture>, skip = f
         headers: token ? { cookie: `${COOKIE}=${token}` } : {},
       });
 
-    it('logs in with the right email and password and exposes req.principal with roles', async () => {
+    it('logs in with the right email and password and exposes req.principal with its permissions', async () => {
       const id = await fx.addUser('ada@example.test', { roles: ['level2', 'admin'] });
       const res = await login({ email: 'ada@example.test', password: PASSWORD });
       expect(res.status).toBe(200);
@@ -319,12 +313,8 @@ function defineSuite(name: string, makeFixture: () => Promise<Fixture>, skip = f
       expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/); // 256 random bits
 
       const { body } = await me(token);
-      expect(body.principal).toEqual({
-        id,
-        type: 'user',
-        displayName: 'ada@example.test',
-        roles: ['admin', 'level2'],
-      });
+      expect(body.principal).toEqual({ id, type: 'user', displayName: 'ada@example.test' });
+      expect(body.perms).toEqual(['case:read:all', 'user:manage']); // from roles, via 1.4's policy
       // CSRF binding value: the stored hash, never the cookie value.
       expect(body.sessionId).toBe(sha256(token));
       expect(body.sessionId).not.toContain(token);
@@ -410,7 +400,7 @@ function defineSuite(name: string, makeFixture: () => Promise<Fixture>, skip = f
 
       await fx.setActive(id, false);
       const { res, body } = await me(token);
-      expect(body).toEqual({ principal: null, sessionId: null });
+      expect(body).toEqual({ principal: null, sessionId: null, perms: [] });
       expect(sessionCookieFrom(res)).toMatch(/Max-Age=0/);
       expect(await fx.sessionRows()).toEqual([]);
     });
@@ -592,7 +582,9 @@ describe('1.3 login throttling (per IP and per account)', () => {
     app.set('trust proxy', 1); // lets each test pick its client IP via X-Forwarded-For
     app.use(express.json());
     app.use(
-      createUsersRouter(createAuth({ store: fx.store }), { loginLimiters: createLoginLimiters() }),
+      createUsersRouter(createAuth({ store: fx.store, loadPrincipal: fx.loadPrincipal }), {
+        loginLimiters: createLoginLimiters(),
+      }),
     );
     app.use(errorHandler);
     server = app.listen(0);
@@ -634,7 +626,7 @@ describe('1.3 sessionId plugs into csrfProtection (1.5)', () => {
   it('binds CSRF tokens to the new session, so a pre-login token stops working', async () => {
     const fx = memoryFixture();
     await fx.addUser('ada@example.test');
-    const auth = createAuth({ store: fx.store });
+    const auth = createAuth({ store: fx.store, loadPrincipal: fx.loadPrincipal });
     const app = express();
     app.use(express.json());
     app.use(auth.session);
@@ -689,7 +681,7 @@ describe('1.3 cookie security default', () => {
   it('uses a Secure __Host- cookie outside development (NODE_ENV=test here)', async () => {
     const fx = memoryFixture();
     await fx.addUser('ada@example.test');
-    const auth = createAuth({ store: fx.store });
+    const auth = createAuth({ store: fx.store, loadPrincipal: fx.loadPrincipal });
     const app = express().use(express.json()).use(createUsersRouter(auth));
     const server = app.listen(0);
     try {
@@ -702,5 +694,13 @@ describe('1.3 cookie security default', () => {
     } finally {
       server.close();
     }
+  });
+});
+
+describe('1.3 users module router', () => {
+  it('is a secureRouter, with login and logout explicitly public', () => {
+    const auth = createAuth({ store: memoryFixture().store });
+    expect(isSecureRouter(createUsersRouter(auth))).toBe(true);
+    expect(isSecureRouter(usersRouter)).toBe(true); // what src/modules/register.ts mounts
   });
 });
