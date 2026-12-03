@@ -147,13 +147,25 @@ button.primary {
   color: var(--muted);
 }
 
+/* A status pill is one line whatever the column width: it never wraps or turns into an oval. */
 .status {
-  display: inline-block;
-  padding: 0.1rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 0.125rem 0.625rem;
   border-radius: 999px;
   border: 1px solid currentcolor;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Dates such as "3 Dec 2026, 07:43 UTC" stay on one line. */
+.case-table time,
+.meta time {
+  white-space: nowrap;
 }
 
 .status-new {
@@ -273,7 +285,9 @@ textarea {
   background: #fff;
 }
 
-@media (min-width: 40rem) {
+/* A real table from 48rem (the brand breakpoint). Below that five columns do not fit, so the
+   rows stay stacked cards: no horizontal scrolling and no squeezed columns. */
+@media (min-width: 48rem) {
   .case-table {
     display: table;
     border-collapse: collapse;
@@ -312,13 +326,23 @@ textarea {
     vertical-align: top;
   }
 
-  .case-table td::before {
-    content: none;
+  /* Headers ("Assigned to") stay on one line; names wrap only between words, never mid-word,
+     so the Problem column takes the spare width. */
+  .case-table th {
+    white-space: nowrap;
   }
 
-  .case-table th:first-child,
+  .case-table td {
+    overflow-wrap: break-word;
+  }
+
+  /* A long unbroken string in the problem (a path, a URL) may still break anywhere. */
   .case-table td:first-child {
-    width: 60%;
+    overflow-wrap: anywhere;
+  }
+
+  .case-table td::before {
+    content: none;
   }
 }
 

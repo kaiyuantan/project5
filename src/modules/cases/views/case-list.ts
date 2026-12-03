@@ -53,9 +53,16 @@ export function renderShell(
 `;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * A short UTC date such as "3 Dec 2026, 07:43 UTC" that fits one line in a narrow column.
+ * The exact ISO value stays in the datetime attribute and the tooltip.
+ */
 export function formatDate(date: Date): string {
   const iso = date.toISOString();
-  return `<time datetime="${iso}">${iso.slice(0, 16).replace('T', ' ')} UTC</time>`;
+  const text = `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${iso.slice(11, 16)} UTC`;
+  return `<time datetime="${iso}" title="${iso}">${text}</time>`;
 }
 
 export function statusBadge(status: CaseStatus): string {
