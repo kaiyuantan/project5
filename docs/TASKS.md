@@ -67,7 +67,7 @@
 - [x] 4.3 Retrieve the top 5 similar cases with full-text search above a relevance cutoff
 - [ ] 4.4 Generate next steps with citations of the cases used, or "no good match"
 - [ ] 4.5 Suggestion panel on the Level 2 case page; Level 1 never sees it
-- [ ] 4.6 (A) Tests: suggestions and search never leak other people's cases to Level 1; redact personal data before sending text to the LLM
+- [x] 4.6 (A) Tests: suggestions and search never leak other people's cases to Level 1; redact personal data before sending text to the LLM
 
 ## Phase 5: Ratings (A)
 - [ ] 5.1 Table: feedback (copy the SQL from `docs/SCHEMA.md`); thumbs up/down with an optional reason; one rating per person per suggestion
