@@ -20,7 +20,7 @@ This is the single source of truth for table names, columns and permission names
 | 2.1 | B | cases, attachments, screening_results | 1.1 (they reference principals) |
 | 4.2 | B | documents, suggestions | 2.1 |
 | 5.1 | A | feedback | 4.2 |
-| 8.1 | B | self_help_attempts (**needs Person A's approval**) | 2.1 |
+| 8.1 | B | self_help_attempts (approved by Person A on 2026-12-03) | 2.1 |
 
 ## 1.1 identity (A)
 A user is a *principal*. `type` is `user` now and `service` later (a reporting dashboard account), so keep that structure.
@@ -164,8 +164,8 @@ CREATE TABLE feedback (
 );
 ```
 
-## 8.1 self-help (B): Added by 8.1: needs approval from Person A
-**Not yet approved.** The status line at the top describes the original schema; this section and the `selfhelp:use` row below are new and must be approved by Person A before this pull request merges.
+## 8.1 self-help (B): Added by 8.1, approved by Person A on 2026-12-03
+**Approved by Person A on 2026-12-03.** The status line at the top stays APPROVED; this section and the `selfhelp:use` row below were added by task 8.1 and approved by Person A.
 
 Level 1 can ask for suggested steps (from similar past cases) before submitting a case, then say whether they worked. One row per request. `problem`, `recent_events` and `what_was_tried` store **the user's own draft text** (it may contain personal data, so it is treated like case text and never shown to anyone else). `steps` is exactly what was shown. `cited_document_ids` is kept for analytics and is never sent to Level 1. `outcome` is `NULL` until the person answers; `answered_at` is set with it. `case_id` is set if they later submit a case.
 ```sql
@@ -204,7 +204,7 @@ Code checks **permissions**, never role names: `can(principal, "case:read:all")`
 | `suggestion:rate` | Rate a suggestion (thumbs up or down) | | yes | |
 | `user:manage` | Reserved for later (no admin pages in this build) | | | yes |
 | `report:read` | Read aggregate reports (counts only, never case text) | | | yes |
-| `selfhelp:use` | Ask for self-help steps and say whether they worked (steps only, never other people's case data). Added by 8.1: needs approval from Person A | yes | | |
+| `selfhelp:use` | Ask for self-help steps and say whether they worked (steps only, never other people's case data). Added by 8.1, approved by Person A on 2026-12-03 | yes | | |
 
 Rules that follow from this:
 - **level1 never sees other people's cases**, screenshots, search results or suggestions. A screenshot is readable only if its parent case is.
