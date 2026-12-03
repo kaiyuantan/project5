@@ -1,0 +1,91 @@
+/*
+ * Case form checklist: per-item status text and the "Flagged when you submitted" marker.
+ * Loaded after cases.css. Every state is spelled out in text; the marks and colours only
+ * repeat it. Colours are 4.5:1 or better on white.
+ */
+.checklist li {
+  align-items: flex-start;
+}
+
+.checklist .item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.checklist .item-status {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #3d4757;
+  overflow-wrap: anywhere;
+}
+
+.checklist li.done .item-status {
+  color: var(--ok);
+}
+
+/* Marks: a tick when ready, a "!" when flagged, a dashed ring while still short. */
+.checklist .mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.checklist li.done .mark {
+  box-shadow: none;
+  color: #fff;
+}
+
+.checklist li.done .mark::after {
+  content: '\2713';
+}
+
+.checklist li.state-short .mark,
+.checklist li.state-few-words .mark,
+.checklist li.state-filler .mark {
+  border-style: dashed;
+  border-color: #7a4700;
+}
+
+.checklist li.flagged:not(.done) .mark {
+  border-style: solid;
+  border-color: var(--err);
+  background: var(--err);
+  color: #fff;
+}
+
+.checklist li.flagged:not(.done) .mark::after {
+  content: '!';
+}
+
+.checklist .item-flag {
+  align-self: flex-start;
+  margin: 0.125rem 0;
+  padding: 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--err);
+  background: #fcebe9;
+  border: 1px solid var(--err);
+  border-radius: 0.25rem;
+}
+
+.checklist li.flagged.done .item-flag {
+  color: #3d4757;
+  background: transparent;
+  border-color: #3d4757;
+}
+
+@media (forced-colors: active) {
+  .checklist li.flagged:not(.done) .mark,
+  .checklist li.done .mark {
+    forced-color-adjust: none;
+    background: CanvasText;
+    color: Canvas;
+  }
+}

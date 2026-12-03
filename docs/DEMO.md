@@ -87,7 +87,7 @@ What you see: the page reloads with a red banner, **Please provide more informat
 
 Say: "The case is blocked, and it tells me exactly what to ask the user. Nothing was logged."
 
-Your typed text is kept in the boxes. (The checklist on the right still shows three ticks, because it only checks that a box is not empty. The server check is the one that blocks. Do not draw attention to the ticks.)
+Your typed text is kept in the boxes. The checklist marks each item the server found thin with **Flagged when you submitted** and says how far off it is, for example "Needs a bit more detail (14 of 20 characters)". As you type, it applies the same rules the server uses.
 
 ### 3. Level 1 fixes it and submits (45 seconds)
 
@@ -96,7 +96,7 @@ Replace the three answers, either by typing or from a note:
 1. **What is the problem?**: `The folder list on the left of Outlook has disappeared for one user in Finance. Only the mail list and reading pane show; no error message is displayed.`
 2. **What happened recently?**: `A Windows and Office update installed overnight, and the laptop was restarted this morning.`
 3. **What have you tried?**: `Restarted Outlook and the PC twice, and checked the View menu. The folder pane is still missing.`
-4. Optional: click **Choose File** under **Screenshot (optional)** and pick a small PNG. The screenshot is optional in the form today (the brief lists it as one of the four details).
+4. Optional: click **Choose File** under **Screenshot (recommended)** and pick a small PNG. The screenshot is recommended, not required, in the form today (the brief lists it as one of the four details).
 5. Click **Submit case**.
 
 What you see: the case page with **Case logged.**, status **New**, and all the details together. A note says Level 1 can read the case but not change its status.
@@ -195,7 +195,7 @@ Measured today: counts the app records itself (cases logged, status, who holds t
 Unknown until ratings exist. The corpus is 10 sample resolved cases we wrote for the demo, so they only suit topics like Outlook and profiles. Real quality needs the team's real resolved cases. The rating feature, and a set of golden cases to score the model against, are planned but not built.
 
 **Is the screenshot required?**
-The brief lists four details, but in the app today the screenshot is optional and three details are required. Making it required is a one-line decision we have not taken.
+The brief lists four details, but in the app today the screenshot is recommended (not required) and three details are required. Making it required is a one-line decision we have not taken.
 
 **What does "too thin" mean?**
 Rules: each answer needs a minimum length (20 characters for the problem, 10 for the other two), at least three words, and it must not be a non-answer such as "n/a" or "not sure". If a language model key is set, the model also reads the case, and the rules are the fallback.

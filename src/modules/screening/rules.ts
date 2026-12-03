@@ -20,12 +20,16 @@ export interface ScreeningResult {
   follow_up_questions: string[];
 }
 
-/** Minimum content for a text field to count as "provided". */
+/**
+ * Minimum content for a text field to count as "provided". These, MIN_WORDS and FILLER_ANSWERS
+ * are the single source of truth: the case form renders them as data attributes and its
+ * browser script applies the same checks live (case-form.ts, case-form.client.js).
+ */
 export const MIN_CHARS = { problem: 20, recent_events: 10, what_was_tried: 10 } as const;
 export const MIN_WORDS = 3;
 
 /** Answers that are really "no answer". Compared after trimming, lowercasing, dropping punctuation. */
-const FILLER = new Set([
+export const FILLER_ANSWERS: readonly string[] = [
   'n/a',
   'na',
   'none',
@@ -40,7 +44,8 @@ const FILLER = new Set([
   'see above',
   'same',
   'ok',
-]);
+];
+const FILLER = new Set(FILLER_ANSWERS);
 
 export const FOLLOW_UP: Record<ScreeningItem, string> = {
   problem:
@@ -58,13 +63,34 @@ function normalise(text: string): string {
     .trim();
 }
 
+/** Why a text field does or does not count as provided, in the order the checks run. */
+export type DetailState = 'empty' | 'short' | 'filler' | 'few_words' | 'ok';
+
+export interface DetailAssessment {
+  state: DetailState;
+  /** Characters after trimming (what MIN_CHARS is compared with). */
+  chars: number;
+  /** Words after normalising (what MIN_WORDS is compared with). */
+  words: number;
+}
+
+/** The checks behind isSubstantial, with the reason. The case form's script mirrors this. */
+export function assessDetail(text: string, minChars: number): DetailAssessment {
+  const trimmed = text.trim();
+  const normal = normalise(trimmed);
+  const chars = trimmed.length;
+  const words = normal === '' ? 0 : normal.split(' ').filter((w) => w !== '').length;
+  let state: DetailState = 'ok';
+  if (chars === 0) state = 'empty';
+  else if (chars < minChars) state = 'short';
+  else if (FILLER.has(normal)) state = 'filler';
+  else if (words < MIN_WORDS) state = 'few_words';
+  return { state, chars, words };
+}
+
 /** True when the text gives enough to work with: long enough, a few real words, not filler. */
 export function isSubstantial(text: string, minChars: number): boolean {
-  const trimmed = text.trim();
-  if (trimmed.length < minChars) return false;
-  const normal = normalise(trimmed);
-  if (FILLER.has(normal)) return false;
-  return normal.split(' ').filter((w) => w !== '').length >= MIN_WORDS;
+  return assessDetail(text, minChars).state === 'ok';
 }
 
 export function screenByRules(input: ScreeningInput): ScreeningResult {
