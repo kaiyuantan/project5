@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../middleware/errors.js';
 import { requirePermission, secureRouter } from '../../middleware/authz.js';
+import { getLatestSuggestion, suggestForCase } from './generate.js';
 import { renderSuggestionPanel } from './views/suggestion-panel.js';
 import type { PanelSuggestion } from './views/suggestion-types.js';
 
@@ -18,23 +19,11 @@ export interface SuggestionService {
   generate(caseId: string): Promise<PanelSuggestion>;
 }
 
-/** The 4.4 module (src/modules/rag/generate.ts), typed here because it may not be merged yet. */
-interface GenerateModule {
-  getLatestSuggestion(caseId: string): Promise<PanelSuggestion | null>;
-  suggestForCase(caseId: string): Promise<PanelSuggestion>;
-}
-const GENERATE_MODULE = './generate.js';
-// Loaded on first use so this module boots without a database or an API key.
-// TODO(after 4.4 merges): replace with a static import from './generate.js'.
-const loadGenerate = () => import(GENERATE_MODULE) as Promise<GenerateModule>;
-
+// generate.ts (4.4) opens no database connection and reads no API key when imported: the pool
+// and the model client are created on the first call, so this module still boots without them.
 const defaultService: SuggestionService = {
-  async getLatest(caseId) {
-    return (await loadGenerate()).getLatestSuggestion(caseId);
-  },
-  async generate(caseId) {
-    return (await loadGenerate()).suggestForCase(caseId);
-  },
+  getLatest: (caseId) => getLatestSuggestion(caseId),
+  generate: (caseId) => suggestForCase(caseId),
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
