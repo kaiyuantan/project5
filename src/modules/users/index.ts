@@ -1,7 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import type { Request, RequestHandler, Router } from 'express';
 import { getAuth, type Auth } from '../../auth/index.js';
 import { allowAnonymous, secureRouter } from '../../middleware/authz.js';
 import { loginRateLimit } from '../../middleware/rate-limit.js';
+import { renderLogin } from './views/login.js';
+
+const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 
 /** Routes are `/login` and `/logout` at the site root. */
 export const mountPath = '/';
@@ -17,6 +21,17 @@ export function createUsersRouter(
   { loginLimiters = [] }: UsersRouterOptions = {},
 ): Router {
   const router = secureRouter();
+  router.get('/', allowAnonymous(), (req, res) => {
+    res.redirect(req.principal ? '/cases/new' : '/login');
+  });
+  router.get('/login', allowAnonymous(), (_req, res) => {
+    res.type('html').send(renderLogin(String(res.locals.csrfToken ?? '')));
+  });
+  for (const file of ['login.client.js', 'login.css']) {
+    router.get(`/assets/${file}`, allowAnonymous(), (_req, res, next) => {
+      res.sendFile(file, { root: VIEWS_DIR }, (err) => err && next(err));
+    });
+  }
   router.post('/login', allowAnonymous(), ...loginLimiters, auth.login);
   router.post('/logout', allowAnonymous(), auth.logout);
   return router;
