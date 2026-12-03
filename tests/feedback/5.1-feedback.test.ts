@@ -49,7 +49,9 @@ describe('5.1 migration and module layout', () => {
     expect(sql).toContain(block!.trim());
     // Later than every earlier migration, so it runs after 4.2 (suggestions).
     const all = readdirSync('src/db/migrations').sort();
-    expect(all.at(-1)).toBe(files[0]);
+    const rag = all.find((f) => /_4.2_/.test(f));
+    expect(rag).toBeDefined();
+    expect(all.indexOf(files[0]!)).toBeGreaterThan(all.indexOf(rag!));
   });
 
   it('declares no permissions of its own: suggestion:rate comes from the rag module', () => {

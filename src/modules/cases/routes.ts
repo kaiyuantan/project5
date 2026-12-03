@@ -8,6 +8,7 @@ import {
 } from '../../middleware/authz.js';
 import { getPool } from '../../db/client.js';
 import { aiRateLimit } from '../../middleware/rate-limit.js';
+import { logger } from '../../config/logger.js';
 import {
   attachmentDownloadHandler,
   readMultipartFile,
@@ -18,6 +19,7 @@ import {
 import { readValues, SCREENSHOT_MESSAGE, validateCase } from './validation.js';
 import { renderCaseForm, type CaseFormValues } from './views/case-form.js';
 import { recordScreening, screenCase, type ScreeningRecorder } from '../screening/index.js';
+import { linkAttemptToCase } from '../selfhelp/store.js';
 
 /** The permission every route in this file names. */
 export const CREATE_PERMISSION = 'case:create';
@@ -61,6 +63,16 @@ export const insertCase: CaseStore = createInsertCase(getPool);
 export type ScreenshotSaver = (caseId: string, file: UploadedFile) => Promise<unknown>;
 const defaultSaveScreenshot: ScreenshotSaver = (caseId, file) => saveScreenshot(caseId, file);
 
+/**
+ * Links a self-help attempt (8.1) to the case that was just saved: only the person's own
+ * attempt, only once. Swappable so route tests need no database.
+ */
+export type SelfHelpLinker = (
+  attemptId: string,
+  principalId: string,
+  caseId: string,
+) => Promise<unknown>;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMPTY: CaseFormValues = { problem: '', recent_events: '', what_was_tried: '' };
 
@@ -72,6 +84,7 @@ export function createCasesRouter(
   store: CaseStore = insertCase,
   saveShot: ScreenshotSaver = defaultSaveScreenshot,
   record: ScreeningRecorder = recordScreening,
+  linkAttempt: SelfHelpLinker = linkAttemptToCase,
 ) {
   const router = secureRouter();
   const gate = requirePermission(CREATE_PERMISSION);
@@ -153,6 +166,17 @@ export function createCasesRouter(
     // The screenshot is optional; if one was sent it was already checked above.
     if (file) await saveShot(caseId, file);
     await record(principal.id, outcome, caseId);
+    // Optional: the self-help attempt this case follows (8.1). Never fails the submit.
+    const attemptId = (body as Record<string, unknown> | null)?.self_help_attempt_id;
+    if (typeof attemptId === 'string' && UUID.test(attemptId)) {
+      try {
+        await linkAttempt(attemptId, principal.id, caseId);
+      } catch (err) {
+        logger.warn('self-help link failed', {
+          reason: err instanceof Error ? err.name : 'unexpected',
+        });
+      }
+    }
     res.redirect(303, `/cases/${caseId}?logged=1`);
   });
 

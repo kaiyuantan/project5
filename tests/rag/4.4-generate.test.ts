@@ -7,6 +7,7 @@ import {
   getLatestSuggestion,
   stripLinks,
   suggestForCase,
+  suggestFromDraft,
   type Queryable,
 } from '../../src/modules/rag/generate.js';
 import { LlmUnavailableError, type LlmClient } from '../../src/modules/screening/llm.js';
@@ -344,5 +345,80 @@ const dbUrl = process.env.TEST_DATABASE_URL;
       await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
       await db.end();
     }
+  });
+});
+
+describe('8.1 suggestFromDraft for Level 1', () => {
+  const draftText = { problem: 'p', recent_events: 'e', what_was_tried: 't' };
+  const personal: RetrievedDocument[] = [
+    {
+      id: D1,
+      title: 'Outlook pane missing for Jane',
+      body: 'b1',
+      resolution: 'reset the nav pane then email jane.doe@example.com',
+      score: 0.5,
+    },
+    docs[1]!,
+  ];
+
+  it('rule fallback uses resolution text only: no titles, no ids in the steps', async () => {
+    const { db } = fakeDb();
+    const out = await suggestFromDraft(draftText, {
+      db,
+      llm: null,
+      retrieve: retrieveWith(docs),
+    });
+    expect(out.steps).toEqual(['Try: reset the nav pane', 'Try: update the client']);
+    expect(out.steps.join(' ')).not.toMatch(/Outlook pane missing|VPN drops|similar case/i);
+    expect(out.noGoodMatch).toBe(false);
+    expect(out.citedDocumentIds).toEqual([D1, D2]);
+  });
+
+  it('redacts personal data in what Level 1 gets (fallback and model)', async () => {
+    const { db } = fakeDb();
+    const fb = await suggestFromDraft(draftText, {
+      db,
+      llm: null,
+      retrieve: retrieveWith(personal),
+    });
+    expect(fb.steps.join(' ')).not.toContain('jane.doe@example.com');
+    expect(fb.steps.join(' ')).toContain('[EMAIL_1]');
+
+    const { llm } = fakeLlm({ steps: ['Write to bob@example.com'], cited_ids: [D1] });
+    const m = await suggestFromDraft(draftText, { db, llm, retrieve: retrieveWith(personal) });
+    expect(m.steps.join(' ')).not.toContain('bob@example.com');
+  });
+
+  it('the model prompt for Level 1 forbids other cases and sends no titles', async () => {
+    const { db } = fakeDb();
+    const { llm, structured } = fakeLlm({ steps: ['Reset it'], cited_ids: [D1] });
+    const out = await suggestFromDraft(draftText, { db, llm, retrieve: retrieveWith(docs) });
+    expect(out.steps).toEqual(['Reset it']);
+    const sent = sentUser(structured);
+    expect(sent.system).toMatch(/Do NOT mention other cases/);
+    expect(sent.user).not.toContain('Outlook pane missing');
+  });
+
+  it('no match gives empty steps and does not call the model or store anything', async () => {
+    const { db, calls } = fakeDb();
+    const { llm, structured } = fakeLlm({ steps: ['x'], cited_ids: [] });
+    const out = await suggestFromDraft(draftText, { db, llm, retrieve: retrieveWith([]) });
+    expect(out).toMatchObject({ steps: [], noGoodMatch: true, citedDocumentIds: [] });
+    expect(structured).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+  });
+
+  it('a model reply citing nothing real is no match', async () => {
+    const { db } = fakeDb();
+    const { llm } = fakeLlm({ steps: ['x'], cited_ids: [UNKNOWN] });
+    const out = await suggestFromDraft(draftText, { db, llm, retrieve: retrieveWith(docs) });
+    expect(out.steps).toEqual([]);
+    expect(out.noGoodMatch).toBe(true);
+  });
+
+  it('Level 2 suggestForCase still cites case titles in its fallback', async () => {
+    const { db } = fakeDb();
+    const s = await suggestForCase(CASE_ID, { db, llm: null, retrieve: retrieveWith(docs) });
+    expect(s.body).toContain("Similar case 'Outlook pane missing' was fixed by");
   });
 });
