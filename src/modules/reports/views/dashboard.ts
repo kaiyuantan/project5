@@ -1,9 +1,32 @@
 /**
  * Admin dashboard page: an escaped template string like the case pages. Figures only.
- * The CSP allows no inline script or style, so the look lives in dashboard.css and the
- * charts are inline SVG that carry their sizes as attributes.
+ * The look comes from the brand foundation (BRAND_HEAD: base.css and components.css, see
+ * docs/BRAND.md) and the shared page header; dashboard.css only adds what is specific to this
+ * page (the big total, the status bar, the figure grid and the chart). The CSP allows no inline
+ * script or style, so the charts are inline SVG that carry their sizes as attributes and take
+ * their colours from the tokens, which also makes them follow dark mode.
  */
+import { BRAND_HEAD } from '../../../views/brand.js';
+import { renderHeader } from '../../../views/page-header.js';
+import { MIN_RATINGS, type Helpfulness } from '../helpfulness.js';
 import type { AssigneeLoad, DashboardData, DayCount } from '../queries.js';
+
+/** What the page needs besides the figures: the header links and the optional ratings figure. */
+export interface DashboardView {
+  /** For the Sign out form in the shared header. */
+  csrfToken: string;
+  /** "All cases" for people who can read every case, else "My cases". */
+  casesLabel?: string;
+  /** Shows "Log a case" in the header. Decided by can(principal, 'case:create'). */
+  canCreate?: boolean;
+  /**
+   * Loads the shared Sign out script from the case pages (/cases/assets/page.js). Only when the
+   * viewer may read cases, since that route asks for a case read permission.
+   */
+  canReadCases?: boolean;
+  /** Thumbs up and down on AI suggestions, as counts. Left out when not available. */
+  helpfulness?: Helpfulness | undefined;
+}
 
 export function escapeHtml(value: string): string {
   return value
@@ -39,7 +62,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 function stat(label: string, value: string, note: string, tone = ''): string {
   return `
-      <div class="stat${tone ? ` stat-${tone}` : ''}">
+      <div class="card stat${tone ? ` stat-${tone}` : ''}">
         <dt>${escapeHtml(label)}</dt>
         <dd>${escapeHtml(value)}</dd>
         <dd class="note">${escapeHtml(note)}</dd>
@@ -107,7 +130,7 @@ function perDayChart(days: DayCount[]): string {
       </svg>
       <details class="as-table">
         <summary>Show as a table</summary>
-        <table>
+        <table class="day-table">
           <caption class="visually-hidden">Cases logged per day (UTC)</caption>
           <thead><tr><th scope="col">Day</th><th scope="col">Cases logged</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -117,7 +140,11 @@ function perDayChart(days: DayCount[]): string {
 
 function workloadTable(rows: AssigneeLoad[]): string {
   if (rows.length === 0) {
-    return `<p class="empty">No case has been picked up yet.</p>`;
+    return `<div class="empty">
+        <h3>Nobody holds a case yet</h3>
+        <p>No case has been picked up yet.</p>
+        <a class="button secondary" href="/cases">Open the case list</a>
+      </div>`;
   }
   const body = rows
     .map(
@@ -125,7 +152,7 @@ function workloadTable(rows: AssigneeLoad[]): string {
         `<tr><th scope="row">${escapeHtml(r.name)}</th><td data-label="Open">${r.open}</td><td data-label="Resolved">${r.resolved}</td></tr>`,
     )
     .join('');
-  return `<table class="load">
+  return `<table class="table load">
         <caption class="visually-hidden">Cases per assignee</caption>
         <thead><tr><th scope="col">Assignee</th><th scope="col">Open</th><th scope="col">Resolved</th></tr></thead>
         <tbody>${body}</tbody>
@@ -140,7 +167,19 @@ function weekTrend(now: number, before: number): string {
   return `${Math.abs(diff)} ${word} than the week before (${before})`;
 }
 
-export function renderDashboard(d: DashboardData): string {
+/** The share of thumbs up, only once there are enough ratings to say something (5.2). */
+function helpfulnessStat(h: Helpfulness): string {
+  const enough = h.total >= MIN_RATINGS && h.percent !== null;
+  const note =
+    h.total === 0
+      ? 'No ratings yet'
+      : enough
+        ? `${count(h.up)} of ${count(h.total)} ${plural(h.total, 'rating', 'ratings')} were thumbs up`
+        : `Too few ratings yet (${count(h.total)} so far)`;
+  return stat('Suggestions rated helpful', enough ? `${h.percent}%` : NONE, note);
+}
+
+export function renderDashboard(d: DashboardData, view: DashboardView = { csrfToken: '' }): string {
   const open = d.byStatus.new + d.byStatus.in_progress;
   const resolvedShare = percent(d.byStatus.resolved, d.total);
   const screeningShare = percent(d.screening.passed, d.screening.checks);
@@ -154,7 +193,7 @@ export function renderDashboard(d: DashboardData): string {
   const legendHtml = legend
     .map(
       ([key, label, n]) =>
-        `<li><span class="swatch swatch-${key}" aria-hidden="true"></span><span class="lg-label">${label}</span> <strong>${count(n)}</strong></li>`,
+        `<li><span class="status status-${key}">${label}</span> <strong>${count(n)}</strong></li>`,
     )
     .join('\n          ');
 
@@ -176,25 +215,35 @@ export function renderDashboard(d: DashboardData): string {
     d.unassignedOpen > 0 ? 'warn' : 'good',
   );
 
+  const header = renderHeader({
+    csrfToken: view.csrfToken,
+    casesLabel: view.casesLabel ?? 'All cases',
+    canCreate: view.canCreate ?? false,
+    canViewDashboard: true,
+    current: 'dashboard',
+  });
+  const script = view.canReadCases ? '\n  <script src="/cases/assets/page.js" defer></script>' : '';
+
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard - Triago</title>
-  <link rel="stylesheet" href="/admin/assets/dashboard.css">
+  ${BRAND_HEAD}
+  <link rel="stylesheet" href="/admin/assets/dashboard.css">${script}
 </head>
 <body>
-  <main class="page">
-    <header class="top">
+  ${header}
+  <main id="main" class="page container dash">
+    <div class="page-title">
       <div>
         <h1>Team dashboard</h1>
-        <p class="sub">Counts only, no case text. As of ${escapeHtml(stamp)} UTC.</p>
+        <p>Counts only, no case text. As of ${escapeHtml(stamp)} UTC.</p>
       </div>
-      <a class="button" href="/cases">All cases</a>
-    </header>
+    </div>
 
-    <section class="hero" aria-labelledby="h-status">
+    <section class="card hero" aria-labelledby="h-status">
       <h2 id="h-status">Where the cases stand</h2>
       <p class="big"><span class="big-n">${count(d.total)}</span> ${plural(d.total, 'case', 'cases')} logged in total</p>
       ${statusBar(d)}
@@ -206,7 +255,7 @@ export function renderDashboard(d: DashboardData): string {
       }.</p>
     </section>
 
-    <section aria-labelledby="h-pace">
+    <section class="dash-section" aria-labelledby="h-pace">
       <h2 id="h-pace">Pace and backlog</h2>
       <dl class="stats">${stat('Logged in the last 7 days', count(d.createdLast7), weekTrend(d.createdLast7, d.createdPrev7))}${unassigned}${oldest}${stat(
         'Median time to resolve',
@@ -220,16 +269,16 @@ export function renderDashboard(d: DashboardData): string {
         d.screening.checks === 0
           ? 'No screening checks yet'
           : `${count(d.screening.passed)} of ${count(d.screening.checks)} ${plural(d.screening.checks, 'check', 'checks')}, blocked attempts included`,
-      )}
+      )}${view.helpfulness ? helpfulnessStat(view.helpfulness) : ''}
       </dl>
     </section>
 
-    <section aria-labelledby="h-days">
+    <section class="card dash-section" aria-labelledby="h-days">
       <h2 id="h-days">Cases logged per day</h2>
       ${perDayChart(d.perDay)}
     </section>
 
-    <section aria-labelledby="h-load">
+    <section class="dash-section" aria-labelledby="h-load">
       <h2 id="h-load">Who holds what</h2>
       ${workloadTable(d.workload)}
     </section>

@@ -47,6 +47,39 @@ describe('dashboard formatters', () => {
     expect(html).not.toMatch(/NaN|Infinity|undefined|null/);
   });
 
+  it('shows the shared header; the case page script and the ratings card only when given', () => {
+    const data = {
+      generatedAt: new Date('2026-12-03T10:00:00Z'),
+      total: 0,
+      byStatus: { new: 0, in_progress: 0, resolved: 0 },
+      createdLast7: 0,
+      createdPrev7: 0,
+      unassignedOpen: 0,
+      medianResolveSeconds: null,
+      averageResolveSeconds: null,
+      oldestOpenSeconds: null,
+      screening: { checks: 0, passed: 0 },
+      perDay: [],
+      workload: [],
+    };
+    const plain = renderDashboard(data, { csrfToken: 'tok"en' });
+    expect(plain).toContain('<a href="/admin/dashboard" aria-current="page">Dashboard</a>');
+    expect(plain).toContain('value="tok&quot;en"');
+    expect(plain).not.toContain('/cases/assets/page.js');
+    expect(plain).not.toContain('Suggestions rated helpful');
+
+    const few = renderDashboard(data, {
+      csrfToken: 't',
+      canReadCases: true,
+      helpfulness: { up: 3, down: 1, total: 4, percent: 75 },
+    });
+    expect(few).toContain('<script src="/cases/assets/page.js" defer></script>');
+    // Below MIN_RATINGS no percentage is shown, only the count.
+    expect(few).toMatch(
+      /<dt>Suggestions rated helpful<\/dt>\s*<dd>—<\/dd>\s*<dd class="note">Too few ratings yet \(4 so far\)<\/dd>/,
+    );
+  });
+
   it('escapes an assignee name', () => {
     const html = renderDashboard({
       generatedAt: new Date(),
@@ -89,6 +122,9 @@ describeWithDb('admin dashboard on an empty database', () => {
     expect(r.text).toContain('No case has been resolved yet');
     expect(r.text).toContain('No screening checks yet');
     expect(r.text).toContain('No case has been picked up yet.');
+    expect(r.text).toMatch(
+      /<dt>Suggestions rated helpful<\/dt>\s*<dd>—<\/dd>\s*<dd class="note">No ratings yet<\/dd>/,
+    );
     expect(r.text.match(/<rect class="bar/g)).toHaveLength(14);
   });
 });
