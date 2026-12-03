@@ -38,5 +38,7 @@ describe('app wiring: security middleware is on', () => {
       headers: { cookie: '__Host-triago_sid=not-a-real-token; triago_sid=not-a-real-token' },
     });
     expect(res.status).toBe(200);
+    // Proof the session middleware ran: the malformed cookie is cleared.
+    expect(res.headers.get('set-cookie') ?? '').toMatch(/triago_sid=;.*Max-Age=0/);
   });
 });
