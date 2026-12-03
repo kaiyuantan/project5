@@ -23,6 +23,7 @@ import { renderCaseList } from './views/case-list.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_RESOLUTION_CHARS = 5000;
 const CSS_DIR = fileURLToPath(new URL('../../public/css/', import.meta.url));
+const VIEWS_DIR = fileURLToPath(new URL('./views/', import.meta.url));
 
 export function createListRouter(queries: CaseQueries = caseQueries) {
   const router = secureRouter();
@@ -30,6 +31,11 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
 
   router.get('/assets/case-list.css', canRead, (_req, res, next) => {
     res.sendFile('case-list.css', { root: CSS_DIR }, (err) => err && next(err));
+  });
+
+  // The Sign out script (shared with the case form's script file) for the list and detail pages.
+  router.get('/assets/page.js', canRead, (_req, res, next) => {
+    res.sendFile('case-form.client.js', { root: VIEWS_DIR }, (err) => err && next(err));
   });
 
   router.get('/', canRead, async (req, res) => {
@@ -47,6 +53,8 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
         list,
         filter: status,
         canCreate: can(principal, 'case:create'),
+        canUpdateStatus: can(principal, 'case:update:status'),
+        csrfToken: String(res.locals.csrfToken ?? ''),
       }),
     );
   });
@@ -72,6 +80,7 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
       csrfToken: String(csrfToken ?? ''),
       canUpdateStatus: can(principal, 'case:update:status'),
       backLabel: can(principal, 'case:read:all') ? 'All cases' : 'My cases',
+      canCreate: can(principal, 'case:create'),
       viewerId: principal.id,
       ...extra,
     };
@@ -79,10 +88,18 @@ export function createListRouter(queries: CaseQueries = caseQueries) {
 
   router.get('/:caseId', canRead, async (req, res) => {
     const { principal, detail } = await loadReadable(req);
-    const notice = req.query.updated === '1' ? 'Status saved.' : undefined;
+    // Only the exact flags we redirect with count; anything else is ignored.
+    const logged = req.query.logged === '1';
+    const notice = logged
+      ? 'Case logged.'
+      : req.query.updated === '1'
+        ? 'Status saved.'
+        : undefined;
     res
       .type('html')
-      .send(renderCaseDetail(detailView(detail, principal, res.locals.csrfToken, { notice })));
+      .send(
+        renderCaseDetail(detailView(detail, principal, res.locals.csrfToken, { notice, logged })),
+      );
   });
 
   router.post('/:caseId/status', requirePermission('case:update:status'), async (req, res) => {

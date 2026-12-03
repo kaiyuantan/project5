@@ -97,7 +97,7 @@ async function fileCase(
     headers: { 'content-type': contentType, 'x-csrf-token': token },
   });
   expect(created.status).toBe(303);
-  const caseId = /^\/cases\/([0-9a-f-]{36})$/.exec(String(created.headers.location))?.[1];
+  const caseId = /^\/cases\/([0-9a-f-]{36})(?:\?.*)?$/.exec(String(created.headers.location))?.[1];
   if (!caseId) throw new Error(`no case id in ${String(created.headers.location)}`);
   const { rows } = await t.db.query<{ id: string }>(
     'SELECT id FROM attachments WHERE case_id = $1',

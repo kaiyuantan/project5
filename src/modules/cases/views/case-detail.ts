@@ -1,7 +1,14 @@
 /** Case detail page (task 2.5): the four details, the screenshot, and (Level 2) the status form. */
 import { CASE_STATUSES, type CaseDetail } from '../queries.js';
 import { escapeHtml } from './case-form.js';
-import { formatDate, renderShell, statusBadge, STATUS_LABELS } from './case-list.js';
+import {
+  excerpt,
+  formatDate,
+  READ_ONLY_NOTE,
+  renderShell,
+  statusBadge,
+  STATUS_LABELS,
+} from './case-list.js';
 
 export interface CaseDetailView {
   detail: CaseDetail;
@@ -12,6 +19,9 @@ export interface CaseDetailView {
   backLabel: string;
   viewerId: string;
   notice?: string | undefined;
+  /** Just logged by this person: shows a "Log another case" link (if they may create cases). */
+  logged?: boolean | undefined;
+  canCreate: boolean;
   /** Message and form values after a refused status change. */
   error?: string | undefined;
   draft?: { status: string; resolution: string } | undefined;
@@ -89,9 +99,20 @@ export function renderCaseDetail(view: CaseDetailView): string {
     ? `<dt>Resolved</dt><dd>${formatDate(detail.resolvedAt)}</dd>`
     : '';
 
-  const body = `<h1>Case ${escapeHtml(detail.id.slice(0, 8))}</h1>
+  const another =
+    view.logged && view.canCreate
+      ? '<p><a class="button" href="/cases/new">Log another case</a></p>'
+      : '';
+  const readOnly = view.canUpdateStatus
+    ? ''
+    : `<p class="hint read-only-note">${READ_ONLY_NOTE}</p>`;
+
+  const body = `<h1>${escapeHtml(excerpt(detail.problem))}</h1>
     ${notice}
+    ${another}
+    ${readOnly}
     <dl class="meta">
+      <dt>Reference</dt><dd>${escapeHtml(detail.id.slice(0, 8))}</dd>
       <dt>Status</dt><dd>${statusBadge(detail.status)}</dd>
       <dt>Logged by</dt><dd>${escapeHtml(detail.createdByName)}</dd>
       <dt>Logged</dt><dd>${formatDate(detail.createdAt)}</dd>
@@ -109,8 +130,9 @@ export function renderCaseDetail(view: CaseDetailView): string {
     ${resolution}
     ${view.canUpdateStatus ? statusForm(view) : ''}`;
   return renderShell(
-    `Case ${detail.id.slice(0, 8)}`,
+    excerpt(detail.problem, 40),
     body,
-    `<a href="/cases">${escapeHtml(view.backLabel)}</a>`,
+    { csrfToken: view.csrfToken, casesLabel: view.backLabel, canCreate: view.canCreate },
+    undefined,
   );
 }

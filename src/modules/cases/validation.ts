@@ -37,12 +37,19 @@ export function hardErrors(values: CaseFormValues, file: UploadedFile | undefine
 }
 
 export const BLOCKED_MESSAGE = 'Please provide more information';
+/** Headline when the only problem is the screenshot (wrong type or too big), not missing detail. */
+export const SCREENSHOT_MESSAGE = 'The screenshot could not be used';
+export const BLOCKED_DETAIL = 'Each item below says what is missing.';
+export const SCREENSHOT_DETAIL =
+  'Your text is kept, but choose the screenshot file again, or leave it out (it is optional).';
 
 export interface CaseValidation {
   /** Empty when the case may be saved. */
   errors: CaseErrors;
   /** Banner text for the form, when something blocks the case. */
   summary?: string;
+  /** One more sentence under the banner. */
+  summaryDetail?: string;
   followUps: string[];
 }
 
@@ -61,10 +68,17 @@ export function validateCase(
   for (const item of screening.missing) {
     errors[item] ??= questions.get(item) ?? BLOCKED_MESSAGE;
   }
-  const blocked = Object.keys(errors).length > 0;
+  const keys = Object.keys(errors);
+  const blocked = keys.length > 0;
+  // Only the screenshot is wrong: say so, rather than claiming details are missing.
+  const screenshotOnly = blocked && keys.every((k) => k === 'screenshot');
   return {
     errors,
-    ...(blocked ? { summary: BLOCKED_MESSAGE } : {}),
+    ...(blocked
+      ? screenshotOnly
+        ? { summary: SCREENSHOT_MESSAGE, summaryDetail: SCREENSHOT_DETAIL }
+        : { summary: BLOCKED_MESSAGE, summaryDetail: BLOCKED_DETAIL }
+      : {}),
     followUps: screening.follow_up_questions,
   };
 }

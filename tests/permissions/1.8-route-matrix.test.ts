@@ -196,6 +196,7 @@ const MATRIX: Record<string, RouteSpec> = {
     expect: { anonymous: 401, level1: 403, otherLevel1: 403, level2: 403, admin: 200 },
   },
   'GET /cases/assets/case-list.css': { rule: 'case:read:own or case:read:all', expect: CASE_READ },
+  'GET /cases/assets/page.js': { rule: 'case:read:own or case:read:all', expect: CASE_READ },
   'GET /cases/assets/cases.css': { rule: 'case:create', expect: CASE_CREATE },
   'GET /cases/assets/case-form.client.js': { rule: 'case:create', expect: CASE_CREATE },
 };

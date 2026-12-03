@@ -4,6 +4,7 @@
  * The CSP allows no inline script or style, so the styles live in public/css/case-list.css.
  */
 import { CASE_STATUSES, type CaseListResult, type CaseStatus } from '../queries.js';
+import { renderHeader } from '../../../views/page-header.js';
 import { escapeHtml } from './case-form.js';
 
 export const STATUS_LABELS: Record<CaseStatus, string> = {
@@ -12,8 +13,25 @@ export const STATUS_LABELS: Record<CaseStatus, string> = {
   resolved: 'Resolved',
 };
 
-/** The page frame shared by the list and detail pages. `nav` is trusted, already-escaped HTML. */
-export function renderShell(title: string, body: string, nav: string): string {
+/** Shown to anyone who can read cases but not change their status (no permission is added). */
+export const READ_ONLY_NOTE =
+  'You can read cases here but not change their status. Only support staff who can triage cases have that control.';
+
+/** What the header needs to show the right links. */
+export interface HeaderView {
+  csrfToken: string;
+  /** "All cases" for people who can read every case, else "My cases". */
+  casesLabel: string;
+  canCreate: boolean;
+}
+
+/** The page frame shared by the list and detail pages: header with Sign out, then the body. */
+export function renderShell(
+  title: string,
+  body: string,
+  header: HeaderView,
+  current?: 'cases' | 'new',
+): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -21,10 +39,11 @@ export function renderShell(title: string, body: string, nav: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} - Triago</title>
   <link rel="stylesheet" href="/cases/assets/case-list.css">
+  <script src="/cases/assets/page.js" defer></script>
 </head>
 <body>
+  ${renderHeader({ ...header, ...(current ? { current } : {}) })}
   <main class="case-page">
-    <nav class="case-nav" aria-label="Cases">${nav}</nav>
     ${body}
   </main>
 </body>
@@ -41,10 +60,10 @@ export function statusBadge(status: CaseStatus): string {
   return `<span class="status status-${status}">${escapeHtml(STATUS_LABELS[status])}</span>`;
 }
 
-const EXCERPT_CHARS = 140;
-function excerpt(text: string): string {
+/** The problem text on one line, cut to `max` characters. Used as the case's title. */
+export function excerpt(text: string, max = 80): string {
   const flat = text.replace(/\s+/g, ' ').trim();
-  return flat.length > EXCERPT_CHARS ? `${flat.slice(0, EXCERPT_CHARS)}...` : flat;
+  return flat.length > max ? `${flat.slice(0, max).trimEnd()}...` : flat;
 }
 
 export interface CaseListView {
@@ -53,6 +72,9 @@ export interface CaseListView {
   list: CaseListResult;
   filter?: CaseStatus | undefined;
   canCreate: boolean;
+  /** Shows the read-only note when false. Decided by can(principal, 'case:update:status'). */
+  canUpdateStatus: boolean;
+  csrfToken: string;
 }
 
 export function renderCaseList(view: CaseListView): string {
@@ -77,6 +99,8 @@ export function renderCaseList(view: CaseListView): string {
       (c) => `
           <tr>
             <td data-label="Problem"><a href="/cases/${escapeHtml(c.id)}">${escapeHtml(excerpt(c.problem))}</a></td>
+            <td data-label="Logged by">${escapeHtml(c.createdByName)}</td>
+            <td data-label="Assigned to">${c.assignedToName ? escapeHtml(c.assignedToName) : 'Nobody yet'}</td>
             <td data-label="Status">${statusBadge(c.status)}</td>
             <td data-label="Logged">${formatDate(c.createdAt)}</td>
           </tr>`,
@@ -94,20 +118,28 @@ export function renderCaseList(view: CaseListView): string {
       : `<table class="case-table">
         <caption class="visually-hidden">${escapeHtml(heading)}, newest first</caption>
         <thead>
-          <tr><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Logged</th></tr>
+          <tr><th scope="col">Problem</th><th scope="col">Logged by</th><th scope="col">Assigned to</th><th scope="col">Status</th><th scope="col">Logged</th></tr>
         </thead>
         <tbody>${rows}
         </tbody>
       </table>`;
 
-  const create = view.canCreate ? `<a class="button" href="/cases/new">Log a case</a>` : '';
+  const readOnly = view.canUpdateStatus
+    ? ''
+    : `<p class="hint read-only-note">${READ_ONLY_NOTE}</p>`;
   const body = `<h1>${escapeHtml(heading)}</h1>
     <p class="case-count" role="status">${escapeHtml(summary)}</p>
+    ${readOnly}
     <nav aria-label="Filter by status">
       <ul class="filters">
         ${filters}
       </ul>
     </nav>
     ${table}`;
-  return renderShell(heading, body, create);
+  return renderShell(
+    heading,
+    body,
+    { csrfToken: view.csrfToken, casesLabel: heading, canCreate: view.canCreate },
+    'cases',
+  );
 }

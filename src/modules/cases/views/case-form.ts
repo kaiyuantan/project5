@@ -6,6 +6,7 @@
  * the form posts normally). `case-form.client.js` makes the checklist update as people type.
  * The CSP allows no inline script or style, so both live in files.
  */
+import { renderHeader } from '../../../views/page-header.js';
 
 export const CASE_FIELDS = ['problem', 'recent_events', 'what_was_tried'] as const;
 export type CaseField = (typeof CASE_FIELDS)[number];
@@ -16,24 +17,39 @@ export interface ChecklistItem {
   id: CaseField | 'screenshot';
   label: string;
   done: boolean;
+  /** The screenshot is optional, so it is shown apart and is not counted in the progress text. */
+  required: boolean;
 }
 
 /** The four items from the product brief. "Done" here only means "something was entered". */
 export function buildChecklist(values: CaseFormValues, hasScreenshot: boolean): ChecklistItem[] {
   return [
-    { id: 'problem', label: 'What the problem is', done: values.problem.trim() !== '' },
-    { id: 'screenshot', label: 'A screenshot', done: hasScreenshot },
+    {
+      id: 'problem',
+      label: 'What the problem is',
+      done: values.problem.trim() !== '',
+      required: true,
+    },
+    { id: 'screenshot', label: 'A screenshot (optional)', done: hasScreenshot, required: false },
     {
       id: 'recent_events',
       label: 'What happened recently',
       done: values.recent_events.trim() !== '',
+      required: true,
     },
     {
       id: 'what_was_tried',
       label: 'What has been tried',
       done: values.what_was_tried.trim() !== '',
+      required: true,
     },
   ];
+}
+
+/** Progress text for the required items only. Keep in step with case-form.client.js. */
+export function progressText(items: ChecklistItem[]): string {
+  const required = items.filter((i) => i.required);
+  return `${required.filter((i) => i.done).length} of ${required.length} required filled in`;
 }
 
 export function escapeHtml(value: string): string {
@@ -52,6 +68,10 @@ export interface CaseFormView {
   errors?: Partial<Record<CaseField | 'screenshot', string>>;
   /** Banner shown when the case was blocked, e.g. "Please provide more information". */
   summary?: string;
+  /** One more sentence under the banner. */
+  summaryDetail?: string;
+  /** A valid screenshot was sent but the case was blocked, so the file was not kept. */
+  screenshotDropped?: boolean;
   /** Id of a case just saved, to show a confirmation. */
   savedId?: string;
 }
@@ -87,28 +107,41 @@ function textarea(name: CaseField, view: CaseFormView): string {
     </div>`;
 }
 
+function checklistItem(i: ChecklistItem): string {
+  return `<li data-item="${i.id}" class="${i.done ? 'done' : ''}"><span class="mark" aria-hidden="true"></span>${escapeHtml(i.label)}<span class="visually-hidden"> ${i.done ? '(done)' : '(not yet)'}</span></li>`;
+}
+
 export function renderCaseForm(view: CaseFormView): string {
   // Without JavaScript the file input is not tracked, so it starts unticked.
   const items = buildChecklist(view.values, false);
-  const doneCount = items.filter((i) => i.done).length;
   const shotError = view.errors?.screenshot;
   const summary = view.summary
-    ? `<p class="error-summary" role="alert">${escapeHtml(view.summary)}. Each item below says what is missing.</p>`
+    ? `<p class="error-summary" id="error-summary" role="alert" tabindex="-1">${escapeHtml(view.summary)}.${view.summaryDetail ? ` ${escapeHtml(view.summaryDetail)}` : ''}</p>`
     : '';
 
-  const checklist = items
-    .map(
-      (i) =>
-        `<li data-item="${i.id}" class="${i.done ? 'done' : ''}"><span class="mark" aria-hidden="true"></span>${escapeHtml(i.label)}<span class="visually-hidden"> ${i.done ? '(done)' : '(not yet)'}</span></li>`,
-    )
+  const required = items
+    .filter((i) => i.required)
+    .map(checklistItem)
+    .join('\n          ');
+  const optional = items
+    .filter((i) => !i.required)
+    .map(checklistItem)
     .join('\n          ');
 
   const saved = view.savedId
     ? `<p class="notice" role="status">Case saved (reference ${escapeHtml(view.savedId)}).</p>`
     : '';
   const shotErrorHtml = shotError
-    ? `\n          <p class="error">${escapeHtml(shotError)}</p>`
+    ? `\n          <p class="error" id="screenshot-error">${escapeHtml(shotError)}</p>`
     : '';
+  const droppedHtml =
+    view.screenshotDropped && !shotError
+      ? `\n          <p class="hint" id="screenshot-dropped">Your screenshot was not kept. Choose it again if you still want to attach it.</p>`
+      : '';
+  const shotDescribedBy = ['screenshot-hint']
+    .concat(shotError ? ['screenshot-error'] : [], droppedHtml ? ['screenshot-dropped'] : [])
+    .join(' ');
+  const shotInvalid = shotError ? ' aria-invalid="true"' : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -120,9 +153,9 @@ export function renderCaseForm(view: CaseFormView): string {
   <script src="/cases/assets/case-form.client.js" defer></script>
 </head>
 <body>
+  ${renderHeader({ csrfToken: view.csrfToken, canCreate: true, current: 'new' })}
   <main class="case-page">
     <h1>Log a case</h1>
-    <p><a href="/cases">View my cases</a></p>
     ${saved}
     ${summary}
     <div class="case-layout">
@@ -131,9 +164,8 @@ export function renderCaseForm(view: CaseFormView): string {
 ${textarea('problem', view)}
         <div class="field">
           <label for="screenshot">Screenshot (optional)</label>
-          <p class="hint" id="screenshot-hint">Optional. A picture of the problem on screen (PNG, JPEG or WebP).</p>
-          <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp" aria-describedby="screenshot-hint" data-checklist="screenshot">${shotErrorHtml}
-          <!-- TODO(2.3): real upload handling (type check, size cap, storage) lives in attachments.ts. -->
+          <p class="hint" id="screenshot-hint">Optional. A picture of the problem on screen (PNG, JPEG or WebP, 5 MB at most).</p>${droppedHtml}
+          <input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp" aria-describedby="${shotDescribedBy}"${shotInvalid} data-checklist="screenshot">${shotErrorHtml}
         </div>
 ${textarea('recent_events', view)}
 ${textarea('what_was_tried', view)}
@@ -141,9 +173,13 @@ ${textarea('what_was_tried', view)}
       </form>
       <aside class="checklist" aria-labelledby="checklist-title">
         <h2 id="checklist-title">Checklist</h2>
-        <p class="progress" id="checklist-progress" role="status" aria-live="polite">${doneCount} of 4 filled in</p>
+        <p class="progress" id="checklist-progress" role="status" aria-live="polite">${progressText(items)}</p>
         <ul id="checklist-items">
-          ${checklist}
+          ${required}
+        </ul>
+        <p class="optional-title">Optional</p>
+        <ul id="checklist-optional">
+          ${optional}
         </ul>
       </aside>
     </div>

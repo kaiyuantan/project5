@@ -21,6 +21,9 @@ export interface CaseSummary {
   problem: string;
   status: CaseStatus;
   createdAt: Date;
+  /** principals.display_name of the person who logged it, and of the assignee if any. */
+  createdByName: string;
+  assignedToName: string | null;
 }
 
 export interface CaseListResult {
@@ -91,12 +94,17 @@ export function createCaseQueries(db: () => Queryable): CaseQueries {
         problem: string;
         status: CaseStatus;
         created_at: Date;
+        created_by_name: string;
+        assigned_to_name: string | null;
       }>(
-        `SELECT id, problem, status, created_at
-           FROM cases
-          WHERE ($1::uuid IS NULL OR created_by = $1)
-            AND ($2::text IS NULL OR status = $2)
-          ORDER BY created_at DESC, id DESC
+        `SELECT c.id, c.problem, c.status, c.created_at,
+                cp.display_name AS created_by_name, ap.display_name AS assigned_to_name
+           FROM cases c
+           JOIN principals cp ON cp.id = c.created_by
+           LEFT JOIN principals ap ON ap.id = c.assigned_to
+          WHERE ($1::uuid IS NULL OR c.created_by = $1)
+            AND ($2::text IS NULL OR c.status = $2)
+          ORDER BY c.created_at DESC, c.id DESC
           LIMIT $3`,
         [owner, status ?? null, LIST_LIMIT],
       );
@@ -107,6 +115,8 @@ export function createCaseQueries(db: () => Queryable): CaseQueries {
           problem: r.problem,
           status: r.status,
           createdAt: r.created_at,
+          createdByName: r.created_by_name,
+          assignedToName: r.assigned_to_name,
         })),
       };
     },
