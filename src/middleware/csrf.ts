@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
+import { readCookie } from '../auth/cookies.js';
 import { logger } from '../config/logger.js';
 import { HttpError } from './errors.js';
 
@@ -9,7 +10,7 @@ import { HttpError } from './errors.js';
  *
  * Usage (in app.ts, after the body parsers and after sessions, before the modules):
  *
- *   app.use(csrfProtection({ secret: config.SESSION_SECRET, sessionId: (req) => req.session?.id }));
+ *   app.use(csrfProtection({ secret: config.SESSION_SECRET, sessionId: auth.sessionId }));
  *
  * Views put `res.locals.csrfToken` in a hidden `_csrf` form field; JavaScript sends it
  * in the `X-CSRF-Token` header. Every method except GET, HEAD and OPTIONS must carry a
@@ -20,7 +21,7 @@ import { HttpError } from './errors.js';
 /**
  * Returns a value that is secret, server-side and changes with every login session
  * (the session id), or undefined when the request has no session.
- * Task 1.3 plugs real sessions in here; until then everyone uses the pre-session.
+ * app.ts passes `auth.sessionId` (task 1.3); without a session the pre-session cookie is used.
  */
 export type SessionIdProvider = (req: Request) => string | undefined;
 
@@ -48,16 +49,6 @@ const PRE_SESSION_COOKIE = 'triago_pre';
  */
 function preSessionCookieName(secure: boolean): string {
   return secure ? `__Host-${PRE_SESSION_COOKIE}` : PRE_SESSION_COOKIE;
-}
-
-function readCookie(req: Request, name: string): string | undefined {
-  const header = req.headers.cookie;
-  if (!header) return undefined;
-  for (const part of header.split(';')) {
-    const eq = part.indexOf('=');
-    if (eq !== -1 && part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
-  }
-  return undefined;
 }
 
 function lengthPrefixed(...fields: Buffer[]): Buffer {
@@ -89,7 +80,7 @@ export function csrfProtection(options: CsrfOptions): RequestHandler {
   const currentBinding = (req: Request): string | undefined => {
     const sid = getSessionId(req);
     if (sid) return `s:${sid}`;
-    const pre = readCookie(req, cookieName);
+    const pre = readCookie(req.headers.cookie, cookieName);
     return pre && B64URL_32.test(pre) ? `p:${pre}` : undefined;
   };
 
